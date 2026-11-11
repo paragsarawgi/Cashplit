@@ -21,3 +21,7 @@ build/
 # OS and editor files
 .DS_Store
 .vscode/
+
+# Ignore IDE specific files
+cookies.txt
+login.json

@@ -65,3 +65,43 @@ export const loginUser = (req, res) => {
         }
     });
 };
+
+// Get currently authenticated user
+export const getCurrentUser = (req, res) => {
+    return res.status(200).json({
+        user: {
+            id: req.user._id,
+            username: req.user.username,
+            email: req.user.email
+        }
+    });
+};
+
+export const logoutUser = (req, res) => {
+    // 1. Log out the user through Passport
+    req.logout((error) => {
+        if (error) {
+            console.error("Error during Passport logout:", error);
+            return res.status(500).json({
+                message: "Logout failed"
+            });
+        }
+        // 2. Destroy the server-side session
+        req.session.destroy((error) => {
+            // Clear the cookie after the destruction attempt
+            res.clearCookie("connect.sid", {
+                path: "/"
+            });
+            if (error) {
+                console.error("Error destroying session:", error);
+                return res.status(500).json({
+                    message: "Session destruction failed"
+                });
+            }
+            // 3. Confirm successful logout
+            return res.status(200).json({
+                message: "Logout successful"
+            });
+        });
+    });
+};

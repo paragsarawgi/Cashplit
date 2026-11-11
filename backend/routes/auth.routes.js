@@ -1,6 +1,7 @@
 import express from "express";
 import passport from "passport";
-import { registerUser, loginUser } from "../controllers/auth.controller.js";
+import { registerUser, loginUser, logoutUser, getCurrentUser } from "../controllers/auth.controller.js";
+import isAuthenticated from "../middlewares/isAuthenticated.js";
 
 // router set up
 const router = express.Router();
@@ -9,4 +10,8 @@ router.post("/register", registerUser);
 // Login route
 // passport.authenticate("local") middleware will handle the authentication and attach the user to req.user if successful
 router.post("/login", passport.authenticate("local"), loginUser);
+// me route
+router.get("/me", isAuthenticated, getCurrentUser);
+// Logout route
+router.post("/logout", logoutUser);
 export default router;
