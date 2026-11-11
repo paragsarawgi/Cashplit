@@ -71,3 +71,21 @@ export const createGroup = async (req, res) => {
         });
     }
 };
+export const getGroups = async (req, res) => {
+    try {
+        const groups = await Group.find({
+            createdBy: req.user._id,
+            type: "group"
+        }).sort({ updatedAt: -1 });
+
+        return res.status(200).json({
+            message: "Groups fetched successfully",
+            groups
+        });
+    } catch (error) {
+        console.error("Get groups error:", error);
+        return res.status(500).json({
+            message: "Something went wrong while fetching groups"
+        });
+    }
+};
