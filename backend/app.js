@@ -5,6 +5,7 @@ import './config/passport.js'; // import passport configuration
 import session from 'express-session';
 import MongoStore from 'connect-mongo';
 import authRoutes from "./routes/auth.routes.js";
+import groupRoutes from "./routes/group.routes.js";
 import cors from 'cors';
 const app = express();
 // configure CORS to allow requests from the frontend
@@ -35,6 +36,8 @@ app.use(passport.initialize());
 app.use(passport.session());
 // route middleware after passport and session middleware
 app.use(authRoutes); // cashphilt.com/register
+// group routes
+app.use("/api/groups", groupRoutes);
 
 // root route for testing server
 app.get('/', (req, res) => {
