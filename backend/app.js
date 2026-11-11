@@ -4,11 +4,13 @@ import passport from 'passport';
 import './config/passport.js'; // import passport configuration
 import session from 'express-session';
 import MongoStore from 'connect-mongo';
+import authRoutes from "./routes/auth.routes.js";
 const app = express();
 
 // middleware to parse JSON request bodies
 app.use(express.json());
-
+// route middleware
+app.use(authRoutes); // cashphilt.com/register
 // session store configuration
 app.use(session({
     secret: process.env.SESSION_SECRET,
