@@ -4,6 +4,8 @@ node_modules/
 # Environment variables and secrets
 .env
 .env.*
+# extra file
+gptInstruction.md
 
 # Keep example environment files trackable
 !.env.example
