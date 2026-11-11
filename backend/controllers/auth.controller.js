@@ -1,5 +1,6 @@
 import bcrypt from "bcrypt";
 import User from "../models/User.js";
+// Controller function to handle user registration
 export const registerUser = async (req, res) => {
     const { username, email, password } = req.body;
     try {
@@ -53,3 +54,14 @@ export const registerUser = async (req, res) => {
         return res.status(500).json({ message: "Internal server error" });
     }
 }
+export const loginUser = (req, res) => {
+    // passport.js will handle the authentication and attach the user to req.user if successful
+    return res.status(200).json({
+        message: "Login successful",
+        user: {
+            id: req.user._id,
+            username: req.user.username,
+            email: req.user.email
+        }
+    });
+};

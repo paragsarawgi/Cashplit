@@ -9,15 +9,13 @@ const app = express();
 
 // middleware to parse JSON request bodies
 app.use(express.json());
-// route middleware
-app.use(authRoutes); // cashphilt.com/register
 // session store configuration
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     store: MongoStore.create({
-        mongoUrl: process.env.MONGO_URI,
+        mongoUrl: process.env.MONGODB_URI,
         collectionName: 'sessions'
     }),
     cookie: {
@@ -27,8 +25,11 @@ app.use(session({
         maxAge: 1000 * 60 * 60 * 24
     }
 }));
+// initialize passport and session middleware
 app.use(passport.initialize());
 app.use(passport.session());
+// route middleware after passport and session middleware
+app.use(authRoutes); // cashphilt.com/register
 
 // root route for testing server
 app.get('/', (req, res) => {

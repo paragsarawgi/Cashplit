@@ -13,8 +13,8 @@ passport.use(
                 // Find the user by username or email
                 const user = await User.findOne({
                     $or: [
-                        { username: identifier },
-                        { email: identifier }
+                        { username: identifier.trim() },
+                        { email: identifier.trim().toLowerCase() }
                     ]
                 });
                 if (!user) {
