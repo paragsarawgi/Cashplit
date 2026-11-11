@@ -18,12 +18,12 @@ passport.use(
                     ]
                 });
                 if (!user) {
-                    return done(null, false, { message: "Invalid username or email" });
+                    return done(null, false, { message: "Invalid credentials" });
                 }
                 // check if the password is valid
                 const isPasswordValid = await bcrypt.compare(password, user.password);
                 if (!isPasswordValid) {
-                    return done(null, false, { message: "Invalid password" });
+                    return done(null, false, { message: "Invalid credentials" });
                 }
                 const safeUser = user.toObject();
                 delete safeUser.password; // to prevent password from being sent to the client
@@ -43,7 +43,7 @@ passport.deserializeUser(async (id, done) => {
     try {
         const user = await User.findById(id);
         if (!user) {
-            return done(new Error("User not found"));
+            return done(null, false);
         }
         const safeUser = user.toObject();
         delete safeUser.password;

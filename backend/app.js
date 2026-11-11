@@ -5,8 +5,13 @@ import './config/passport.js'; // import passport configuration
 import session from 'express-session';
 import MongoStore from 'connect-mongo';
 import authRoutes from "./routes/auth.routes.js";
+import cors from 'cors';
 const app = express();
-
+// configure CORS to allow requests from the frontend
+app.use(cors({
+    origin: 'https://hoppscotch.io',
+    credentials: true
+}));
 // middleware to parse JSON request bodies
 app.use(express.json());
 // session store configuration
@@ -20,8 +25,8 @@ app.use(session({
     }),
     cookie: {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
+        secure: false, // set to true in production with HTTPS
         maxAge: 1000 * 60 * 60 * 24
     }
 }));
