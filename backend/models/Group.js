@@ -1,15 +1,64 @@
 import mongoose from "mongoose";
+// Participant subdocument schema
+const memberSchema = new mongoose.Schema({
+    name: {
+        type: String,
+        required: true,
+        trim: true,
+    },
+    user: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        default: null,
+    },
+    role: {
+        type: String,
+        enum: ["admin", "member"],
+        default: "member",
+    },
+});
+// Main Group schema
 const groupSchema = new mongoose.Schema({
-    name: { type: String, required: true },
-    description: { type: String },
-    type: { type: String, enum: ["group", "trip"], required: true },
-    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-    members: [{ 
-        name: { type: String, required: true },
-        user: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
-        role: { type: String, enum: ["admin", "member"], default: "member" }
-    }],
-}, { timestamps: true });
-
+    name: {
+        type: String,
+        required: true,
+        trim: true,
+    },
+    description: {
+        type: String,
+        trim: true,
+    },
+    type: {
+        type: String,
+        enum: ["group", "trip"],
+        required: true,
+    },
+    createdBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true,
+    },
+    members: {
+        type: [memberSchema],
+        default: [],
+    },
+},{ timestamps: true });
+// Validate participant references based on group type
+groupSchema.pre("validate", function () {
+    this.members.forEach((member, index) => {
+        if (this.type === "group" && member.user !== null) {
+            this.invalidate(
+                `members.${index}.user`,
+                "GroupSplit participants cannot reference User accounts."
+            );
+        }
+        if (this.type === "trip" && !member.user) {
+            this.invalidate(
+                `members.${index}.user`,
+                "TripSplit participants must reference a registered User."
+            );
+        }
+    });
+});
 const Group = mongoose.model("Group", groupSchema);
 export default Group;

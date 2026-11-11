@@ -4,8 +4,7 @@ node_modules/
 # Environment variables and secrets
 .env
 .env.*
-# extra file
-gptInstruction.md
+
 
 # Keep example environment files trackable
 !.env.example
@@ -22,6 +21,9 @@ build/
 .DS_Store
 .vscode/
 
-# Ignore IDE specific files
+# Ignore some test specific files
 cookies.txt
 login.json
+gptInstruction.md
+group.json
+invalid-group.json
