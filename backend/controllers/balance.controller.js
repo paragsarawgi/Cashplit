@@ -1,7 +1,7 @@
 import Group from "../models/Group.js";
 import Expense from "../models/Expense.js";
 import Settlement from "../models/Settlement.js";
-import { calculateBalances } from "../services/balance.service.js";
+import { calculateBalances, suggestSettlements } from "../services/balance.service.js";
 import mongoose from "mongoose";
 
 export const getGroupBalances = async (req, res, next) => {
@@ -51,8 +51,9 @@ export const getGroupBalances = async (req, res, next) => {
             participants,
             settlements
         );
+        const suggestedSettlements = suggestSettlements(balances, settlements);
         res.json({
-            success: true, balances
+            success: true, balances, suggestedSettlements
         });
     } catch (error) {
         next(error);
