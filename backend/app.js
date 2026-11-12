@@ -7,6 +7,7 @@ import MongoStore from 'connect-mongo';
 import authRoutes from "./routes/auth.routes.js";
 import groupRoutes from "./routes/group.routes.js";
 import expenseRoutes from "./routes/expense.routes.js";
+import settlementRoutes from "./routes/settlement.routes.js";
 import cors from 'cors';
 const app = express();
 // configure CORS to allow requests from the frontend
@@ -43,6 +44,8 @@ app.use(authRoutes); // cashphilt.com/register
 app.use("/api/groups", groupRoutes);
 // expense routes
 app.use("/api", expenseRoutes);
+// settlement routes
+app.use("/api/settlements", settlementRoutes);
 
 // root route for testing server
 app.get('/', (req, res) => {
