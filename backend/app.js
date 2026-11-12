@@ -16,6 +16,8 @@ app.use(cors({
 }));
 // middleware to parse JSON request bodies
 app.use(express.json());
+// middleware to parse URL-encoded request bodies
+app.use(express.urlencoded({ extended: true }));
 // session store configuration
 app.use(session({
     secret: process.env.SESSION_SECRET,
