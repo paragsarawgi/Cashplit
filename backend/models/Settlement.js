@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 
 const settlementSchema = new mongoose.Schema({
@@ -14,10 +15,14 @@ const settlementSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         required: true
     },
-    amount: {
+    amountPaise: {
         type: Number,
         required: true,
-        min: 1
+        min: 1,
+        validate: {
+            validator: Number.isSafeInteger,
+            message: "Settlement amount must be a valid integer in paise"
+        }
     },
     status: {
         type: String,
@@ -31,9 +36,20 @@ const settlementSchema = new mongoose.Schema({
         required: true
     },
     settledAt: {
-        type: Date
+        type: Date,
+        default: null
     }
 }, { timestamps: true });
 
+settlementSchema.pre("validate", function () {
+    if (this.from && this.to && this.from.equals(this.to)) {
+        this.invalidate(
+            "to",
+            "A participant cannot settle with themselves"
+        );
+    }
+});
+
 const Settlement = mongoose.model("Settlement", settlementSchema);
+
 export default Settlement;

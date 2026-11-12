@@ -14,7 +14,6 @@ const splitSchema = new mongoose.Schema({
         }
     }
 });
-
 const expenseSchema = new mongoose.Schema({
     createdBy: {
         type: mongoose.Schema.Types.ObjectId,
