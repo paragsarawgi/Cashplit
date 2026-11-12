@@ -8,6 +8,7 @@ import authRoutes from "./routes/auth.routes.js";
 import groupRoutes from "./routes/group.routes.js";
 import expenseRoutes from "./routes/expense.routes.js";
 import settlementRoutes from "./routes/settlement.routes.js";
+import balanceRoutes from "./routes/balance.routes.js";
 import cors from 'cors';
 const app = express();
 // configure CORS to allow requests from the frontend
@@ -46,6 +47,8 @@ app.use("/api/groups", groupRoutes);
 app.use("/api", expenseRoutes);
 // settlement routes
 app.use("/api/settlements", settlementRoutes);
+// balance routes
+app.use("/api/balances", balanceRoutes);
 
 // root route for testing server
 app.get('/', (req, res) => {

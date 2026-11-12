@@ -1,4 +1,8 @@
-export const calculateBalances = (expenses, participants) => {
+export const calculateBalances = (
+    expenses,
+    participants,
+    settlements = []
+) => {
     const balances = participants.reduce((acc, participant) => {
         const participantId = participant._id.toString();
         acc[participantId] = {
@@ -10,26 +14,28 @@ export const calculateBalances = (expenses, participants) => {
         };
         return acc;
     }, {});
+    // 1. Calculate payments and expense shares
     expenses.forEach((expense) => {
-        // Validate expense amount
         if (
             !Number.isSafeInteger(expense.amountPaise) ||
             expense.amountPaise <= 0
         ) {
             throw new Error("Invalid expense amount");
         }
-        // Validate payer
         const payerId = expense.paidBy.toString();
         if (!balances[payerId]) {
-            throw new Error("Expense payer does not belong to this group");
+            throw new Error(
+                "Expense payer does not belong to this group"
+            );
         }
         balances[payerId].totalPaid += expense.amountPaise;
-        // Validate split data
         if (
             !Array.isArray(expense.splitBetween) ||
             expense.splitBetween.length === 0
         ) {
-            throw new Error("Expense must have at least one participant");
+            throw new Error(
+                "Expense must have at least one participant"
+            );
         }
         let totalSplitPaise = 0;
         expense.splitBetween.forEach((split) => {
@@ -48,23 +54,49 @@ export const calculateBalances = (expenses, participants) => {
             totalSplitPaise += split.sharePaise;
             balances[participantId].totalShare += split.sharePaise;
         });
-        // Ensure the expense is fully distributed
         if (totalSplitPaise !== expense.amountPaise) {
             throw new Error(
                 "Total participant shares must equal the expense amount"
             );
         }
     });
-    // Calculate net balance for each participant
+    // 2. Calculate initial net balances
     Object.values(balances).forEach((balance) => {
-        balance.netBalance = balance.totalPaid - balance.totalShare;
+        balance.netBalance =
+            balance.totalPaid - balance.totalShare;
     });
+    // 3. Apply completed settlements
+    settlements.forEach((settlement) => {
+        if (settlement.status !== "completed") {
+            return;
+        }
+        if (
+            !Number.isSafeInteger(settlement.amountPaise) ||
+            settlement.amountPaise <= 0
+        ) {
+            throw new Error("Invalid settlement amount");
+        }
+        const fromId = settlement.from.toString();
+        const toId = settlement.to.toString();
+        if (!balances[fromId] || !balances[toId]) {
+            throw new Error(
+                "Settlement participants do not belong to this group"
+            );
+        }
+        // The sender's outstanding debt decreases
+        balances[fromId].netBalance += settlement.amountPaise;
+        // The receiver's outstanding credit decreases
+        balances[toId].netBalance -= settlement.amountPaise;
+    });
+    // 4. Ensure balances reconcile
     const totalNetBalance = Object.values(balances).reduce(
         (total, balance) => total + balance.netBalance,
         0
     );
     if (totalNetBalance !== 0) {
-        throw new Error("Group balances are not properly reconciled");
+        throw new Error(
+            "Group balances are not properly reconciled"
+        );
     }
     return balances;
 };
