@@ -21,9 +21,5 @@ build/
 .DS_Store
 .vscode/
 
-# Ignore some test specific files
-cookies.txt
-login.json
+# gpt instruction files
 gptInstruction.md
-group.json
-invalid-group.json
