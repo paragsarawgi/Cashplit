@@ -43,7 +43,7 @@ Confirmed frontend technologies:
 - CSS for component styling
 - Montserrat as the primary font
 
-React Router, Axios, form libraries, and icon libraries have not been confirmed as installed or selected.
+React Router, Axios, form libraries, and icon libraries have not been confirmed as installed or selected. React Router is the next dependency to introduce for application routing.
 
 Do not introduce dependencies without explaining why they are needed and discussing alternatives.
 
@@ -73,7 +73,7 @@ Use the user's Google Stitch reference images as the primary visual guide for ea
 
 ## 4. Work Completed So Far
 
-We have completed the initial frontend setup and started building the public landing page.
+We have successfully completed the first version of the public landing page.
 
 ### Project setup
 - React + Vite project initialized.
@@ -130,7 +130,19 @@ We deliberately decided not to include a complicated dashboard illustration yet.
 
 The hero has been styled and the user has confirmed that it looks fine.
 
-### CSS architecture decision — pending verification
+### Landing page completion
+
+The first landing page version now includes:
+
+- Public navbar.
+- Hero section.
+- BillSplit, GroupSplit, and TripSplit service sections.
+- Bottom CTA section.
+- Footer with Cashplit branding, copyright text, GitHub, and LinkedIn links.
+
+The landing page is responsive across desktop, tablet, and mobile layouts.
+
+### CSS architecture
 
 The user noticed that `global.css` was becoming too large.
 
@@ -142,32 +154,20 @@ We decided to refactor the styling architecture:
 - Each JSX component should import its corresponding stylesheet.
 - Existing appearance and behaviour must remain unchanged.
 
-A detailed refactoring prompt has already been prepared for VS Code Copilot.
-
-**Important:** First establish whether the user has run that Copilot refactor and whether it succeeded. Do not assume it has been completed. If it is still pending, help verify it before adding more components.
+The refactoring has been completed. Component-specific stylesheets are imported directly by their corresponding components, while `global.css` contains design tokens, global styles, and shared utilities.
 
 ---
 
 ## 5. Current Development Position
 
-We have finished the initial public navbar and hero section.
+The first version of the public landing page is complete.
 
-The next major milestone is:
+The next step is to introduce React Router for frontend routing. After that, create and connect routes for:
 
-# Build the Landing Page Features Section
-
-The features section should introduce Cashplit's three experiences:
-
-1. BillSplit
-2. GroupSplit
-3. TripSplit
-
-Each feature should have:
-- A clear title.
-- A short explanation of its purpose.
-- A visual distinction between the three experiences.
-- A CTA linking to its respective application route.
-- Clear information about account requirements.
+- `/billsplit`
+- `/groupsplit`
+- `/tripsplit`
+- The remaining public and application routes as development continues.
 
 Preserve these product rules:
 
@@ -175,17 +175,7 @@ Preserve these product rules:
 - GroupSplit requires an account only for its creator.
 - TripSplit requires accounts for all participants.
 
-Use reusable components where appropriate, but avoid premature abstraction.
-
-The landing page should eventually include:
-- Public navbar.
-- Hero section.
-- Product/demo video or an appropriate simple alternative.
-- Features section.
-- Clear calls to action.
-- Footer with the developer's GitHub and LinkedIn links.
-
-Do not attempt to build every section in one response.
+Do not begin the individual application experiences until routing is established.
 
 ---
 
@@ -286,11 +276,10 @@ First, briefly acknowledge the progress and establish our current state.
 
 Then:
 
-1. Ask whether the CSS refactoring through Copilot has been completed, if that information is not yet available.
-2. If completed, verify that the component stylesheets are imported correctly and the UI remains unchanged.
-3. If pending, help me verify and finish that task.
-4. Once the styling architecture is settled, begin planning the Landing Page Features Section.
+1. Introduce React Router and establish the frontend routing structure.
+2. Create and connect the `/billsplit`, `/groupsplit`, and `/tripsplit` routes.
+3. Continue with the remaining routes and application experiences according to the roadmap.
 
-Do not immediately write the entire features section.
+Do not immediately build all application routes or experiences in one response.
 
 **Our guiding principle: Understand first, choose second, implement third. Build Cashplit one understandable step at a time.**

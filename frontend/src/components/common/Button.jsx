@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import "./Button.css";
 
 const Button = ({
@@ -10,6 +11,16 @@ const Button = ({
 }) => {
   const buttonClasses = `btn btn-${variant} ${className}`;
 
+  // Internal application navigation
+  if (href?.startsWith("/") && !href.startsWith("//")) {
+    return (
+      <Link to={href} className={buttonClasses} {...props}>
+        {children}
+      </Link>
+    );
+  }
+
+  // External links
   if (href) {
     return (
       <a href={href} className={buttonClasses} {...props}>
@@ -18,6 +29,7 @@ const Button = ({
     );
   }
 
+  // Regular buttons
   return (
     <button type={type} className={buttonClasses} {...props}>
       {children}

@@ -1,7 +1,7 @@
-
 import { useState } from "react";
 import Logo from "../common/Logo";
 import Button from "../common/Button";
+import { Link, NavLink } from "react-router";
 import "./PublicNavbar.css";
 
 const PublicNavbar = () => {
@@ -33,15 +33,15 @@ const PublicNavbar = () => {
           onClick={() => setIsMenuOpen(false)}
         >
           <div className="nav-links">
-            <a href="/" className="nav-link active">Home</a>
-            <a href="/billsplit" className="nav-link">BillSplit</a>
-            <a href="/groupsplit" className="nav-link">GroupSplit</a>
-            <a href="/tripsplit" className="nav-link">TripSplit</a>
-            <a href="/about" className="nav-link">About</a>
+            <NavLink to="/" className="nav-link active">Home</NavLink>
+            <NavLink to="/billsplit" className="nav-link">BillSplit</NavLink>
+            <NavLink to="/groupsplit" className="nav-link">GroupSplit</NavLink>
+            <NavLink to="/tripsplit" className="nav-link">TripSplit</NavLink>
+            <NavLink to="/about" className="nav-link">About</NavLink>
           </div>
 
           <div className="nav-actions">
-            <a href="/login" className="login-link">Log In</a>
+            <NavLink to="/login" className="login-link">Log In</NavLink>
 
             <Button href="/signup">
               Get Started
