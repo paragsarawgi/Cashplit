@@ -51,146 +51,62 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
+/* ========================================
+   RESPONSIVE LAYOUT UTILITIES
+======================================== */
 
-button,
-input,
-textarea {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-img {
-  display: block;
-  max-width: 100%;
-}
-
+/* Reusable page container */
 .container {
-  width: min(100% - 40px, var(--container-width));
+  width: min(100% - 32px, 1200px);
   margin-inline: auto;
 }
 
-.section {
-  padding-block: var(--section-spacing);
-}
-
-.section-label {
-  color: var(--color-primary);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-}
-
-.section-heading {
-  font-size: clamp(28px, 4vw, 42px);
-  line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: -1.2px;
-}
-
-.section-description {
-  color: var(--color-text-secondary);
-  font-size: 14px;
-  line-height: 1.8;
-}
-
-@media (max-width: 768px) {
-  :root {
-    --section-spacing: 64px;
-  }
-
-  .container {
-    width: min(100% - 32px, var(--container-width));
-  }
-}
-
-
-/* Logo */
-
-.logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  text-decoration: none;
-  flex-shrink: 0;
-}
-
-.logo-mark {
-  width: 34px;
-  height: 34px;
+/* Reusable responsive grid */
+.responsive-grid {
   display: grid;
-  place-items: center;
-  background-color: var(--color-primary-dark);
-  color: #ffffff;
-  border-radius: 50%;
-  font-size: 17px;
-  font-weight: 700;
+  grid-template-columns: 1fr;
+  gap: 24px;
 }
 
-.logo-text {
-  color: var(--color-text);
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.7px;
+/* Hide and show elements at different screen sizes */
+.hide-mobile {
+  display: none;
 }
 
-
-/* Buttons */
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-
-  padding: 12px 22px;
-
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-
-  font-size: 13px;
-  font-weight: 600;
-
-  text-decoration: none;
-  white-space: nowrap;
-
-  transition: var(--transition);
+.show-mobile {
+  display: block;
 }
 
-.btn-primary {
-  background-color: var(--color-primary);
-  color: #ffffff;
+/* Tablet: 768px and above */
+@media (min-width: 768px) {
+  .container {
+    width: min(100% - 48px, 1200px);
+  }
+
+  .responsive-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hide-mobile {
+    display: initial;
+  }
+
+  .show-mobile {
+    display: none;
+  }
 }
 
-.btn-primary:hover {
-  background-color: var(--color-primary-dark);
-  transform: translateY(-2px);
-}
+/* Desktop: 1024px and above */
+@media (min-width: 1024px) {
+  .container {
+    width: min(100% - 64px, 1200px);
+  }
 
-.btn-secondary {
-  background-color: var(--color-primary-light);
-  color: var(--color-primary-dark);
-}
+  .responsive-grid.grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 
-.btn-secondary:hover {
-  background-color: #d9eee2;
-}
-
-.btn:focus-visible {
-  outline: 3px solid rgba(8, 122, 75, 0.3);
-  outline-offset: 3px;
-}
-
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
+  .responsive-grid.grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

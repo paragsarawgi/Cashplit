@@ -1,0 +1,168 @@
+/* Landing service layout */
+.landing-service {
+  min-height: 620px;
+  display: flex;
+  align-items: center;
+  padding: 100px 0;
+  background-color: var(--color-background);
+}
+
+.landing-service:nth-child(even) {
+  background-color: var(--color-surface);
+}
+
+.landing-service__inner {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 80px;
+}
+
+.landing-service__content {
+  max-width: 500px;
+}
+
+.landing-service__title {
+  color: var(--color-text);
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -1.5px;
+}
+
+.landing-service__description {
+  margin-top: 20px;
+  color: var(--color-text-secondary);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.landing-service__features {
+  display: grid;
+  gap: 12px;
+  margin: 28px 0 32px;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-service__features li {
+  position: relative;
+  padding-left: 28px;
+  color: var(--color-text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.landing-service__features li::before {
+  content: "✓";
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--color-primary);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.landing-service__visual {
+  display: flex;
+  justify-content: center;
+}
+
+.landing-service__visual-card {
+  width: 100%;
+  min-height: 360px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 48px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.landing-service:nth-child(even) .landing-service__visual-card {
+  background-color: var(--color-primary-light);
+}
+
+.landing-service__visual-card img {
+  display: block;
+  width: min(100%, 260px);
+  height: auto;
+  object-fit: contain;
+}
+
+.landing-service--reverse .landing-service__content {
+  order: 2;
+}
+
+.landing-service--reverse .landing-service__visual {
+  order: 1;
+}
+
+/* Tablet and mobile layouts */
+@media (max-width: 1023px) {
+  .landing-service {
+    min-height: 560px;
+    padding: 80px 0;
+  }
+
+  .landing-service__inner {
+    gap: 48px;
+  }
+
+  .landing-service__visual-card {
+    min-height: 300px;
+    padding: 36px;
+  }
+}
+
+@media (max-width: 767px) {
+  .landing-service,
+  .landing-service:nth-child(even) {
+    min-height: auto;
+    padding: 72px 0;
+  }
+
+  .landing-service__inner {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .landing-service__content,
+  .landing-service--reverse .landing-service__content,
+  .landing-service--reverse .landing-service__visual {
+    order: initial;
+  }
+
+  .landing-service__title {
+    font-size: 32px;
+    letter-spacing: -1px;
+  }
+
+  .landing-service__description {
+    font-size: 14px;
+  }
+
+  .landing-service__features {
+    margin: 24px 0 28px;
+  }
+
+  .landing-service__visual-card {
+    min-height: 260px;
+    padding: 28px;
+  }
+
+  .landing-service__visual-card img {
+    width: min(100%, 210px);
+  }
+
+  .landing-service__action {
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .landing-service__action .btn {
+    width: fit-content;
+  }
+}
