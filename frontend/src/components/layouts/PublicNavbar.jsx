@@ -1,11 +1,24 @@
 import { useState } from "react";
 import Logo from "../common/Logo";
 import Button from "../common/Button";
-import { NavLink } from "react-router";
+import { NavLink, useNavigate } from "react-router";
+import useAuth from "../../hooks/useAuth";
 import "./PublicNavbar.css";
 
 const PublicNavbar = ({ overlay = false }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { user, logout, isLoading } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      setIsMenuOpen(false);
+      navigate("/");
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
 
   return (
     <header className={`public-header${overlay ? " public-header--overlay" : ""}`}>
@@ -41,11 +54,29 @@ const PublicNavbar = ({ overlay = false }) => {
           </div>
 
           <div className="nav-actions">
-            <NavLink to="/login" className="login-link">Log In</NavLink>
+            {!isLoading && (
+              user ? (
+                <>
+                  <NavLink to="/dashboard" className="login-link">
+                    Dashboard
+                  </NavLink>
 
-            <Button href="/signup">
-              Get Started
-            </Button>
+                  <Button onClick={handleLogout}>
+                    Log Out
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <NavLink to="/login" className="login-link">
+                    Log In
+                  </NavLink>
+
+                  <Button href="/signup">
+                    Get Started
+                  </Button>
+                </>
+              )
+            )}
           </div>
         </div>
       </nav>
