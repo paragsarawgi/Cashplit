@@ -6,12 +6,12 @@ const Hero = () => {
     <section className="hero">
       <div className="hero-content">
         <h1 className="hero-title">
-          Splitting expenses,
-          <span> minus the awkwardness.</span>
+          Sharing expenses,
+          <span> made easy.</span>
         </h1>
 
         <p className="hero-description">
-          Share expenses, track balances, and settle up
+          Split expenses, track balances, and settle up
           with friends. Whether it's a quick bill, a group
           outing, or a trip together, Cashplit keeps
           everything simple.

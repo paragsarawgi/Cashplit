@@ -7,7 +7,7 @@ import heroImage from "../../assets/hero.png";
 
 const services = [
   {
-    title: "Split bills. Not friendships.",
+    title: "Split bills easily.",
     description:
       "Divide bills quickly and easily. Split equally or customise individual shares without the hassle of registration.",
     features: [
@@ -21,7 +21,7 @@ const services = [
     reverse: false,
   },
   {
-    title: "Everyone shares. One person manages.",
+    title: "Paid by many, managed by one.",
     description:
       "Keep group expenses organised. Track who paid, who shares each expense, and who owes what, all from one place.",
     features: [

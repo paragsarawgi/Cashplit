@@ -17,15 +17,15 @@
 }
 
 .hero-content {
-  width: min(100%, 760px);
-  max-width: 760px;
+  width: min(100%, 800px);
+  max-width: 800px;
   margin-inline: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 24px;
-  padding: clamp(28px, 5vw, 48px);
+  gap: 26px;
+  padding: clamp(30px, 5vw, 52px);
   border: 1px solid rgba(229, 234, 231, 0.8);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
@@ -34,9 +34,9 @@
 }
 
 .hero-title {
-  max-width: 720px;
+  max-width: 750px;
   color: var(--color-text);
-  font-size: clamp(36px, 5vw, 58px);
+  font-size: clamp(38px, 5vw, 62px);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -2px;
@@ -48,10 +48,10 @@
 }
 
 .hero-description {
-  max-width: 620px;
+  max-width: 650px;
   color: var(--color-secondary);
-  font-size: 16px;
-  line-height: 1.8;
+  font-size: 17px;
+  line-height: 1.75;
 }
 
 .hero-actions {

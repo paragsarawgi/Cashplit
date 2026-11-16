@@ -13,7 +13,7 @@ import cors from 'cors';
 const app = express();
 // configure CORS to allow requests from the frontend
 app.use(cors({
-    origin: 'https://hoppscotch.io',
+    origin: 'http://localhost:5173', // replace with your frontend URL
     credentials: true
 }));
 // middleware to parse JSON request bodies
