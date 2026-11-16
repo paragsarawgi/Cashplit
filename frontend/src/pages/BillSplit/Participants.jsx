@@ -37,9 +37,8 @@ function Participants({
     >
       <div className="bill-card__heading">
         <div>
-          <p className="bill-card__eyebrow">People sharing</p>
           <h2 id="participants-title">
-            Participants <span className="participant-count">{participants.length} people</span>
+            Participants <span className="participant-count">({participants.length} people)</span>
           </h2>
         </div>
         <div className="participant-actions">

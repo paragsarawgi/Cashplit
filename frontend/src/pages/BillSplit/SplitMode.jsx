@@ -3,7 +3,6 @@ function SplitMode({ mode, onModeChange }) {
     <section className="bill-card split-mode" aria-labelledby="split-mode-title">
       <div className="bill-card__heading">
         <div>
-          <p className="bill-card__eyebrow">Allocation</p>
           <h2 id="split-mode-title">How should it be split?</h2>
         </div>
       </div>

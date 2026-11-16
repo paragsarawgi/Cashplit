@@ -1,8 +1,11 @@
+import DashboardHeader from "../../components/layouts/DashboardHeader";
+import DashboardOverview from "../../components/layouts/DashboardOverview";
 function Dashboard() {
   return (
-    <div>
-      <h1>Welcome to Cashplit Dashboard</h1>
-    </div>
+    <section className="dashboard-page">
+      <DashboardHeader />
+      <DashboardOverview />
+    </section>
   );
 }
 
