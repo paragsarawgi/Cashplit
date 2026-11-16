@@ -12,7 +12,6 @@ function Expenses({ expenses, onAddExpense, onChange, onRemove }) {
     <section className="bill-card expenses" aria-labelledby="expenses-title">
       <div className="bill-card__heading">
         <div>
-          <p className="bill-card__eyebrow">Bill details</p>
           <h2 id="expenses-title">Expenses</h2>
         </div>
         <Button

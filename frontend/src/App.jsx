@@ -9,6 +9,7 @@ import NotFound from "./pages/NotFound/NotFound";
 import Dashboard from "./pages/Dashboard/Dashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PublicRoute from "./components/PublicRoute";
+import DashboardLayout from "./components/layouts/DashboardLayout";
 
 function App() {
   return (
@@ -19,8 +20,15 @@ function App() {
       <Route path="/tripsplit" element={<TripSplit />} />
       <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
       <Route path="/signup" element={<PublicRoute><SignUp /></PublicRoute>} />
-      <Route path="/dashboard" 
-      element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+      <Route
+        element={
+          <ProtectedRoute>
+            <DashboardLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route path="/dashboard" element={<Dashboard />} />
+      </Route>
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
