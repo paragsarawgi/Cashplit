@@ -4,11 +4,11 @@ import Button from "../common/Button";
 import { NavLink } from "react-router";
 import "./PublicNavbar.css";
 
-const PublicNavbar = () => {
+const PublicNavbar = ({ overlay = false }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
-    <header className="public-header">
+    <header className={`public-header${overlay ? " public-header--overlay" : ""}`}>
       <nav className="public-navbar container">
         <Logo />
 

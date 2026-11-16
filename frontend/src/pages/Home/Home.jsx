@@ -53,7 +53,7 @@ const services = [
 function Home() {
   return (
     <div>
-      <PublicNavbar />
+      <PublicNavbar overlay />
       <Hero />
 
       {services.map((service) => (
