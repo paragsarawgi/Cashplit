@@ -1,14 +1,14 @@
 import { useState } from "react";
 import Logo from "../common/Logo";
 import Button from "../common/Button";
-import { Link, NavLink } from "react-router";
+import { NavLink } from "react-router";
 import "./PublicNavbar.css";
 
-const PublicNavbar = () => {
+const PublicNavbar = ({ overlay = false }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
-    <header className="public-header">
+    <header className={`public-header${overlay ? " public-header--overlay" : ""}`}>
       <nav className="public-navbar container">
         <Logo />
 
@@ -33,7 +33,7 @@ const PublicNavbar = () => {
           onClick={() => setIsMenuOpen(false)}
         >
           <div className="nav-links">
-            <NavLink to="/" className="nav-link active">Home</NavLink>
+            <NavLink to="/" className="nav-link">Home</NavLink>
             <NavLink to="/billsplit" className="nav-link">BillSplit</NavLink>
             <NavLink to="/groupsplit" className="nav-link">GroupSplit</NavLink>
             <NavLink to="/tripsplit" className="nav-link">TripSplit</NavLink>

@@ -2,10 +2,24 @@
   width: 100%;
   background-color: #ffffff;
   border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.public-header--overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+}
+
+.public-header--overlay + .hero {
+  min-height: 100vh;
 }
 
 .public-navbar {
-  min-height: 90px;
+  min-height: 100px;
   display: flex;
   align-items: center;
   padding: 0 32px;
@@ -62,6 +76,8 @@
   border: 1px solid var(--color-border);
   border-radius: 8px;
   background: #ffffff;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
   cursor: pointer;
   flex-direction: column;
   justify-content: center;
@@ -84,6 +100,11 @@
 }
 
 @media (max-width: 1023px) {
+  .public-header--overlay + .hero {
+    min-height: 100vh;
+    padding-top: 120px;
+  }
+
   .public-navbar {
     min-height: 68px;
     flex-wrap: wrap;
