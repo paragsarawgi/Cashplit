@@ -158,7 +158,7 @@ function BillSplit() {
       <main className="bill-split-page">
         <header className="bill-split-intro container">
           <div>
-            <p className="bill-split-intro__eyebrow">BillSplit</p>
+            {/* <p className="bill-split-intro__eyebrow">BillSplit</p> */}
             <h1>Split a bill. Keep it simple.</h1>
             <p>
               Add the expenses, add your people, and let Cashplit do the math.

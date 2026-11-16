@@ -1,2 +1,12 @@
 @import "./styles/global.css";
 @import "tailwindcss";
+
+::selection {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+::-moz-selection {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}

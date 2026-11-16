@@ -1,16 +1,12 @@
 import "./Logo.css";
+import { Link } from "react-router";
+import logo from "../../assets/logo2.png";
 
 const Logo = () => {
   return (
-    <a href="/" className="logo" aria-label="Cashplit home">
-      <span className="logo-mark" aria-hidden="true">
-        C
-      </span>
-
-      <span className="logo-text">
-        Cashplit
-      </span>
-    </a>
+    <Link to="/" className="logo" aria-label="Cashplit home">
+      <img src={logo} alt="Cashplit" className="logo-image" />
+    </Link>
   );
 };
 

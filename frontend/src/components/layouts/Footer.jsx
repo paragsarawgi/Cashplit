@@ -12,7 +12,7 @@ const Footer = () => {
       <div className="site-footer__inner container">
         <div className="site-footer__brand">
           <Logo />
-          <p>© 2026 Cashplit. All rights reserved.</p>
+          <p>Made with ❤️ by Parag Sarawgi</p>
         </div>
 
         <nav className="site-footer__links" aria-label="Social links">
