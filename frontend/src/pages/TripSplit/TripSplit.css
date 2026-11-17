@@ -1,0 +1,59 @@
+.trip-split-placeholder {
+  display: grid;
+  min-height: calc(100vh - 90px);
+  place-items: center;
+  padding: 32px;
+  background: var(--color-background);
+}
+
+.trip-split-placeholder__card {
+  width: min(100%, 620px);
+  padding: 48px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+.trip-split-eyebrow {
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.trip-split-placeholder h1 {
+  margin-top: 10px;
+  font-size: clamp(28px, 5vw, 42px);
+  letter-spacing: -1px;
+  line-height: 1.2;
+}
+
+.trip-split-placeholder p:not(.trip-split-eyebrow) {
+  margin-top: 12px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.trip-split-placeholder__actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+@media (max-width: 520px) {
+  .trip-split-placeholder {
+    padding: 20px;
+  }
+
+  .trip-split-placeholder__card {
+    padding: 32px 20px;
+  }
+
+  .trip-split-placeholder__actions {
+    flex-direction: column;
+  }
+}

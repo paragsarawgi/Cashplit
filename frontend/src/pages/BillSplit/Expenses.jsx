@@ -1,4 +1,6 @@
 import Button from "../../components/common/Button";
+import AddRounded from "@mui/icons-material/AddRounded";
+import ReceiptLongRounded from "@mui/icons-material/ReceiptLongRounded";
 import {
   calculateExpenseTotal,
   formatCurrency,
@@ -11,15 +13,19 @@ function Expenses({ expenses, onAddExpense, onChange, onRemove }) {
   return (
     <section className="bill-card expenses" aria-labelledby="expenses-title">
       <div className="bill-card__heading">
-        <div>
+        <div className="bill-section-heading">
+          <span className="bill-section-icon" aria-hidden="true">
+            <ReceiptLongRounded />
+          </span>
           <h2 id="expenses-title">Expenses</h2>
         </div>
         <Button
-          variant="secondary"
+          variant="outline"
           className="compact-button"
           onClick={onAddExpense}
         >
-          + Add expense
+          <AddRounded />
+          Add expense
         </Button>
       </div>
 
@@ -46,7 +52,7 @@ function Expenses({ expenses, onAddExpense, onChange, onRemove }) {
               </label>
               <label className="expense-amount">
                 <span className="sr-only">Expense amount</span>
-                <span className="field__prefix" aria-hidden="true">₹</span>
+                <span className="field__prefix" aria-hidden="true">Rs.</span>
                 <input
                   type="text"
                   inputMode="decimal"

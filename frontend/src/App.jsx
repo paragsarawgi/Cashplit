@@ -15,19 +15,24 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
-      <Route path="/billsplit" element={<BillSplit />} />
-      <Route path="/groupsplit" element={<GroupSplit />} />
-      <Route path="/tripsplit" element={<TripSplit />} />
       <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
       <Route path="/signup" element={<PublicRoute><SignUp /></PublicRoute>} />
       <Route
-        element={
-          <ProtectedRoute>
-            <DashboardLayout />
-          </ProtectedRoute>
-        }
+        element={<DashboardLayout />}
       >
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/billsplit" element={<BillSplit />} />
+        <Route path="/billsplit/:billSplitId" element={<BillSplit />} />
+        <Route path="/groupsplit" element={<GroupSplit />} />
+        <Route path="/groupsplit/:groupId" element={<GroupSplit />} />
+        <Route path="/tripsplit" element={<TripSplit />} />
       </Route>
       <Route path="*" element={<NotFound />} />
     </Routes>

@@ -82,7 +82,7 @@ function Login() {
       }
 
     setUser(data.user);
-    navigate("/");
+    navigate("/dashboard");
   } catch (error) {
     setServerError(
       error.message || "Unable to connect to the server. Please try again.",

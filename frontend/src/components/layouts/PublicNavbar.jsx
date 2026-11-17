@@ -49,8 +49,6 @@ const PublicNavbar = ({ overlay = false }) => {
             <NavLink to="/" className="nav-link">Home</NavLink>
             <NavLink to="/billsplit" className="nav-link">BillSplit</NavLink>
             <NavLink to="/groupsplit" className="nav-link">GroupSplit</NavLink>
-            <NavLink to="/tripsplit" className="nav-link">TripSplit</NavLink>
-            <NavLink to="/about" className="nav-link">About</NavLink>
           </div>
 
           <div className="nav-actions">

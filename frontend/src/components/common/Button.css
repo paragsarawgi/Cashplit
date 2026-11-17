@@ -37,6 +37,27 @@
   background-color: #d9eee2;
 }
 
+.btn-outline {
+  min-height: 38px;
+  padding: 9px 14px;
+  border-color: var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-primary-dark);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.btn-outline:hover {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-light);
+  transform: none;
+}
+
+.btn-outline svg {
+  font-size: 17px;
+}
+
 .btn:focus-visible {
   outline: 3px solid rgba(8, 122, 75, 0.3);
   outline-offset: 3px;

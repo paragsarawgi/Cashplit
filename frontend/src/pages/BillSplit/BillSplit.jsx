@@ -1,6 +1,10 @@
-import { useRef, useState } from "react";
-import PublicNavbar from "../../components/layouts/PublicNavbar";
+import { useEffect, useRef, useState } from "react";
+import { Link, useParams } from "react-router";
+import RestartAltRounded from "@mui/icons-material/RestartAltRounded";
+import SaveRounded from "@mui/icons-material/SaveRounded";
 import Button from "../../components/common/Button";
+import useAuth from "../../hooks/useAuth";
+import API_BASE_URL from "../../config/api";
 import Expenses from "./Expenses";
 import Participants from "./Participants";
 import SplitMode from "./SplitMode";
@@ -9,6 +13,7 @@ import {
   calculateCustomShares,
   calculateEqualShares,
   calculateExpenseTotal,
+  formatPaiseForInput,
   parseAmountToPaise,
 } from "../../utils/billCalculations";
 import "./BillSplit.css";
@@ -41,12 +46,18 @@ const createInitialParticipants = () => [
 ];
 
 function BillSplit() {
+  const { billSplitId } = useParams();
+  const { user } = useAuth();
   const expenseSequence = useRef(1);
   const [expenses, setExpenses] = useState(() => [createExpense(1)]);
   const [participants, setParticipants] = useState(createInitialParticipants);
   const [mode, setMode] = useState("equal");
   const [manualShares, setManualShares] = useState({});
   const [resetKey, setResetKey] = useState(0);
+  const [saveMessage, setSaveMessage] = useState("");
+  const [saveError, setSaveError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
   const totalPaise = calculateExpenseTotal(expenses);
   const equalShares = calculateEqualShares(
@@ -73,6 +84,64 @@ function BillSplit() {
     !totalError &&
     (mode === "equal" || customAllocation.isValid);
   const shares = mode === "equal" ? equalShares : customAllocation.shares;
+
+  useEffect(() => {
+    if (!billSplitId) {
+      return undefined;
+    }
+
+    let isCurrent = true;
+    const loadBillSplit = async () => {
+      try {
+        const response = await fetch(
+          `${API_BASE_URL}/api/billsplits/${billSplitId}`,
+          { credentials: "include" },
+        );
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.message || "Unable to load this BillSplit.");
+        }
+        if (!isCurrent) {
+          return;
+        }
+
+        expenseSequence.current = data.billSplit.expenses.length;
+        setExpenses(
+          data.billSplit.expenses.map((expense, index) => ({
+            id: `saved-expense-${expense._id || index}`,
+            defaultDescription: expense.description,
+            description: expense.description,
+            amount: formatPaiseForInput(expense.amountPaise),
+          })),
+        );
+        const loadedParticipants = data.billSplit.participants.map(
+          (participant) => createParticipant(participant.name),
+        );
+        setParticipants(loadedParticipants);
+        setMode(data.billSplit.splitMode);
+        setManualShares(
+          data.billSplit.splitMode === "custom"
+            ? Object.fromEntries(
+                data.billSplit.participants.map((participant, index) => [
+                  loadedParticipants[index].id,
+                  formatPaiseForInput(participant.sharePaise),
+                ]),
+              )
+            : {},
+        );
+        setLoadError("");
+      } catch (error) {
+        if (isCurrent) {
+          setLoadError(error.message);
+        }
+      }
+    };
+
+    loadBillSplit();
+    return () => {
+      isCurrent = false;
+    };
+  }, [billSplitId]);
 
   const handleExpenseChange = (expenseId, field, value) => {
     setExpenses((current) =>
@@ -150,11 +219,57 @@ function BillSplit() {
     setMode("equal");
     setManualShares({});
     setResetKey((current) => current + 1);
+    setSaveMessage("");
+    setSaveError("");
+  };
+
+  const handleSaveBillSplit = async () => {
+    if (!user) {
+      return;
+    }
+    if (!allocationValid || participants.some((participant) => !participant.name.trim())) {
+      setSaveError("Complete the BillSplit with valid amounts and participant names before saving.");
+      return;
+    }
+
+    setIsSaving(true);
+    setSaveMessage("");
+    setSaveError("");
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/billsplits`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          title: `BillSplit - ${new Date().toLocaleDateString("en-IN")}`,
+          splitMode: mode,
+          totalPaise,
+          expenses: expenses.map((expense) => ({
+            description: expense.description.trim() || expense.defaultDescription,
+            amountPaise: parseAmountToPaise(expense.amount),
+          })),
+          participants: participants.map((participant) => ({
+            name: participant.name.trim(),
+            sharePaise:
+              shares.find((share) => share.participantId === participant.id)
+                ?.amountPaise ?? 0,
+          })),
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to save this BillSplit.");
+      }
+      setSaveMessage("BillSplit saved. You can reopen it from your dashboard.");
+    } catch (error) {
+      setSaveError(error.message);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
     <>
-      <PublicNavbar />
       <main className="bill-split-page">
         <header className="bill-split-intro container">
           <div>
@@ -165,7 +280,8 @@ function BillSplit() {
               No sign-up, no app install required.
             </p>
           </div>
-          <Button variant="secondary" onClick={handleReset}>
+          <Button variant="outline" onClick={handleReset}>
+            <RestartAltRounded />
             Reset calculator
           </Button>
         </header>
@@ -203,6 +319,23 @@ function BillSplit() {
               totalError={totalError}
             />
           </div>
+        </div>
+        <div className="bill-save-area">
+          {user ? (
+            <Button onClick={handleSaveBillSplit} disabled={isSaving}>
+              <SaveRounded />
+              {isSaving ? "Saving..." : "Save BillSplit"}
+            </Button>
+          ) : (
+            <p>
+              Want to save this BillSplit?{" "}
+              <Link to="/login">Log in</Link> or{" "}
+              <Link to="/signup">create an account</Link>.
+            </p>
+          )}
+          {loadError && <p className="bill-save-message bill-save-message--error">{loadError}</p>}
+          {saveError && <p className="bill-save-message bill-save-message--error">{saveError}</p>}
+          {saveMessage && <p className="bill-save-message bill-save-message--success">{saveMessage}</p>}
         </div>
       </main>
     </>
