@@ -1,11 +1,17 @@
 .dashboard-layout {
   display: flex;
   min-height: 100vh;
-  background-color: #F5F7F6;
+  background-color: var(--color-background);
 }
 
 .dashboard-main {
   flex: 1;
   min-width: 0;
   padding: 32px;
+}
+
+@media (max-width: 767px) {
+  .dashboard-main {
+    padding: 20px 16px 48px;
+  }
 }

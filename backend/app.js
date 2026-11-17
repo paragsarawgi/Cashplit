@@ -9,6 +9,8 @@ import groupRoutes from "./routes/group.routes.js";
 import expenseRoutes from "./routes/expense.routes.js";
 import settlementRoutes from "./routes/settlement.routes.js";
 import balanceRoutes from "./routes/balance.routes.js";
+import billSplitRoutes from "./routes/billSplit.routes.js";
+import dashboardRoutes from "./routes/dashboard.routes.js";
 import cors from 'cors';
 const app = express();
 // configure CORS to allow requests from the frontend
@@ -49,6 +51,8 @@ app.use("/api", expenseRoutes);
 app.use("/api/settlements", settlementRoutes);
 // balance routes
 app.use("/api/balances", balanceRoutes);
+app.use("/api/billsplits", billSplitRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 // root route for testing server
 app.get('/', (req, res) => {

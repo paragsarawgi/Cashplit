@@ -1,8 +1,13 @@
+import TuneRounded from "@mui/icons-material/TuneRounded";
+
 function SplitMode({ mode, onModeChange }) {
   return (
     <section className="bill-card split-mode" aria-labelledby="split-mode-title">
       <div className="bill-card__heading">
-        <div>
+        <div className="bill-section-heading">
+          <span className="bill-section-icon" aria-hidden="true">
+            <TuneRounded />
+          </span>
           <h2 id="split-mode-title">How should it be split?</h2>
         </div>
       </div>

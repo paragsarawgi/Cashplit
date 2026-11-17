@@ -107,11 +107,14 @@ function distributeRemainder(shares, totalPaise) {
 }
 
 export function formatCurrency(paise) {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
+  const amountPaise = Number(paise) || 0;
+  const sign = amountPaise < 0 ? "-" : "";
+  const formattedAmount = new Intl.NumberFormat("en-IN", {
     minimumFractionDigits: 2,
-  }).format(paise / 100);
+    maximumFractionDigits: 2,
+  }).format(Math.abs(amountPaise) / 100);
+
+  return `${sign}Rs. ${formattedAmount}`;
 }
 
 export function formatPaiseForInput(paise) {

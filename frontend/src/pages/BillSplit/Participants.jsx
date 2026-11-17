@@ -1,4 +1,6 @@
 import { useState } from "react";
+import AddRounded from "@mui/icons-material/AddRounded";
+import GroupsRounded from "@mui/icons-material/GroupsRounded";
 import Button from "../../components/common/Button";
 import {
   formatCurrency,
@@ -36,7 +38,10 @@ function Participants({
       aria-labelledby="participants-title"
     >
       <div className="bill-card__heading">
-        <div>
+        <div className="bill-section-heading">
+          <span className="bill-section-icon" aria-hidden="true">
+            <GroupsRounded />
+          </span>
           <h2 id="participants-title">
             Participants <span className="participant-count">({participants.length} people)</span>
           </h2>
@@ -56,11 +61,12 @@ function Participants({
             />
           </button>
           <Button
-            variant="secondary"
+            variant="outline"
             className="compact-button"
             onClick={handleAddParticipant}
           >
-            + Add person
+            <AddRounded />
+            Add person
           </Button>
         </div>
       </div>
@@ -110,7 +116,7 @@ function Participants({
                   <span className="sr-only">
                     Amount owed by {participant.name}
                   </span>
-                  <span className="field__prefix" aria-hidden="true">₹</span>
+                  <span className="field__prefix" aria-hidden="true">Rs.</span>
                   <input
                     type="text"
                     inputMode="decimal"

@@ -1,6 +1,6 @@
 .bill-split-page {
-  min-height: calc(100vh - 90px);
-  padding: 52px 0 96px;
+  min-height: 100%;
+  padding: 0 0 64px;
   background-color: var(--color-background);
 }
 
@@ -8,8 +8,14 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 32px;
-  margin-bottom: 36px;
+  margin-bottom: 24px;
+}
+
+.bill-split-intro.container,
+.bill-split-layout.container {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
 }
 
 .bill-split-intro__eyebrow,
@@ -22,7 +28,7 @@
 }
 
 .bill-split-intro h1 {
-  margin-top: 8px;
+  /* margin-top: 8px; */
   color: var(--color-text);
   font-size: clamp(32px, 5vw, 48px);
   font-weight: 700;
@@ -31,7 +37,7 @@
 }
 
 .bill-split-intro > div > p:last-child {
-  max-width: 580px;
+  max-width: 640px;
   margin-top: 14px;
   color: var(--color-text-secondary);
   font-size: 15px;
@@ -46,11 +52,11 @@
 
 .bill-split-column {
   display: grid;
-  gap: 20px;
+  gap: 16px;
 }
 
 .bill-card {
-  padding: 28px;
+  padding: 22px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background-color: var(--color-surface);
@@ -64,28 +70,55 @@
   gap: 20px;
 }
 
+.bill-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bill-section-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.bill-section-icon svg {
+  font-size: 19px;
+}
+
 .bill-card h2 {
-  margin-top: 6px;
+  margin-top: 0;
   color: var(--color-text);
-  font-size: 21px;
+  font-size: 20px;
   line-height: 1.25;
 }
 
 .compact-button {
   flex-shrink: 0;
+  min-height: 38px;
   padding: 9px 14px;
   font-size: 12px;
 }
 
-.expense-list {
+.compact-button svg {
+  font-size: 17px;
+}
+
+.bill-split-page .expense-list {
   display: grid;
   gap: 10px;
-  margin-top: 24px;
+  margin-top: 20px;
 }
 
 .expense-row {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px 30px;
   align-items: center;
   gap: 10px;
 }
@@ -103,13 +136,12 @@
 }
 
 .expense-description {
-  flex: 1;
+  width: auto;
 }
 
 .expense-amount {
-  width: 150px;
+  width: auto;
   min-width: 130px;
-  flex-shrink: 0;
 }
 
 .expense-description input,
@@ -140,7 +172,7 @@
   font-weight: 700;
 }
 
-.expense-error {
+.bill-split-page .expense-error {
   position: absolute;
   top: calc(100% + 2px);
   left: 0;
@@ -153,8 +185,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  margin-top: 24px;
-  padding-top: 18px;
+  margin-top: 20px;
+  padding-top: 16px;
   border-top: 1px solid var(--color-border);
   color: var(--color-primary-dark);
 }
@@ -220,7 +252,7 @@
 .participant-list {
   display: grid;
   gap: 10px;
-  margin: 20px 0 0;
+  margin: 16px 0 0;
   max-height: 360px;
   overflow-y: auto;
   overflow-x: hidden;
@@ -230,9 +262,10 @@
 }
 
 .participant-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 150px 24px;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
   width: 100%;
   padding: 10px 0;
@@ -258,7 +291,13 @@
 }
 
 .participant-name-input {
+  width: auto;
+  min-width: 0;
+}
+
+.participant-name-input input {
   flex: 1;
+  width: auto;
 }
 
 .participant-name-input input:disabled {
@@ -279,15 +318,15 @@
 }
 
 .participant-share {
-  flex-shrink: 0;
+  width: auto;
+  text-align: right;
   color: var(--color-text);
   font-size: 13px;
   font-weight: 700;
 }
 
 .participant-amount {
-  width: 170px;
-  flex-shrink: 0;
+  width: auto;
 }
 
 .participant-amount input {
@@ -306,6 +345,10 @@
 }
 
 .icon-button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
   border: 0;
   background: transparent;
@@ -330,9 +373,10 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding: 14px;
+  min-height: 58px;
+  padding: 12px 14px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
@@ -344,6 +388,11 @@
 .mode-option input {
   margin-top: 3px;
   accent-color: var(--color-primary);
+}
+
+.mode-option:has(input:focus-visible) {
+  outline: 3px solid rgba(8, 122, 75, 0.18);
+  outline-offset: 2px;
 }
 
 .mode-option span {
@@ -398,8 +447,36 @@
 
 .results-message {
   margin-top: 12px;
-  color: #fde68a;
+  color: rgba(255, 255, 255, 0.76);
   font-size: 12px;
+}
+
+.bill-save-area {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.bill-save-area > p,
+.bill-save-message {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.bill-save-area a {
+  color: var(--color-primary-dark);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.bill-save-message--error {
+  color: var(--color-error, #dc2626);
+}
+
+.bill-save-message--success {
+  color: var(--color-primary-dark);
 }
 
 .field-error {
@@ -419,10 +496,6 @@
 }
 
 @media (max-width: 1023px) {
-  .bill-split-page {
-    padding-top: 40px;
-  }
-
   .bill-split-layout {
     grid-template-columns: 1fr;
   }
@@ -434,7 +507,7 @@
 
 @media (max-width: 767px) {
   .bill-split-page {
-    padding: 32px 0 64px;
+    padding: 0 0 48px;
   }
 
   .bill-split-intro {
@@ -448,7 +521,7 @@
   }
 
   .bill-card {
-    padding: 20px;
+    padding: 18px;
   }
 
   .bill-card__heading {
@@ -463,17 +536,19 @@
 
   .expense-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(100px, 0.62fr) 28px;
+    grid-template-columns: 28px minmax(0, 1fr) 28px;
     gap: 8px;
   }
 
   .expense-description {
-    grid-column: 1;
+    grid-column: 2;
+    grid-row: 1;
     width: auto;
   }
 
   .expense-amount {
     grid-column: 2;
+    grid-row: 2;
     width: auto;
     min-width: 100px;
   }
@@ -484,8 +559,9 @@
   }
 
   .expense-error {
-    top: calc(100% + 2px);
-    left: 0;
+    position: static;
+    grid-column: 2 / -1;
+    grid-row: 3;
   }
 
   .mode-options {
@@ -494,7 +570,7 @@
 
   .participant-row {
     display: grid;
-    grid-template-columns: 30px minmax(0, 1fr) minmax(72px, 0.7fr) 28px;
+    grid-template-columns: 30px minmax(0, 1fr) 28px;
     align-items: center;
     gap: 8px 6px;
   }
@@ -511,20 +587,21 @@
   }
 
   .participant-amount {
-    grid-column: 3;
-    grid-row: 1;
+    grid-column: 2;
+    grid-row: 2;
     width: auto;
-    min-width: 72px;
     margin-left: 0;
   }
 
   .participant-share {
-    grid-column: 3;
-    grid-row: 1;
+    grid-column: 2;
+    grid-row: 2;
+    width: auto;
+    text-align: left;
   }
 
   .participant-row > .icon-button {
-    grid-column: 4;
+    grid-column: 3;
     grid-row: 1;
   }
 
