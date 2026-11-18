@@ -12,7 +12,7 @@ const LandingServices = ({
   reverse = false,
 }) => {
   return (
-    <section className={`landing-service${reverse ? " landing-service--reverse" : ""}`}>
+    <section id="features" className={`landing-service${reverse ? " landing-service--reverse" : ""}`}>
       <div className="landing-service__inner container">
         <div className="landing-service__content">
           <h2 className="landing-service__title">{title}</h2>

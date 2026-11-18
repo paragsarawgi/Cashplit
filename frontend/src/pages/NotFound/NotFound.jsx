@@ -6,7 +6,7 @@ function NotFound() {
   return (
     <main
       className="not-found"
-      style={{ backgroundImage: `url(${heroImage})` }}
+      // style={{ backgroundImage: `url(${heroImage})` }}
     >
       <div className="not-found-content">
         <h1 className="not-found-code">404</h1>

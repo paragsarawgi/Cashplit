@@ -18,8 +18,8 @@ const Hero = () => {
         </p>
 
         <div className="hero-actions">
-          <Button href="/billsplit">
-            Try BillSplit
+          <Button href="/groupsplit">
+            Try GroupSplit
           </Button>
 
           <Button href="#features" variant="secondary">

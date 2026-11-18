@@ -7,20 +7,6 @@ import heroImage from "../../assets/hero.png";
 
 const services = [
   {
-    title: "Split bills easily.",
-    description:
-      "Divide bills quickly and easily. Split equally or customise individual shares without the hassle of registration.",
-    features: [
-      "Quick and simple bill calculations.",
-      "Equal or custom expense splitting.",
-      "No account required.",
-    ],
-    imageAlt: "BillSplit expense calculation illustration",
-    ctaText: "Try BillSplit",
-    ctaLink: "/billsplit",
-    reverse: false,
-  },
-  {
     title: "Paid by many, managed by one.",
     description:
       "Keep group expenses organised. Track who paid, who shares each expense, and who owes what, all from one place.",
@@ -35,15 +21,29 @@ const services = [
     reverse: true,
   },
   {
-    title: "Good trips. Clear expenses.",
+    title: "Split bills easily.",
     description:
-      "Manage shared travel expenses collaboratively. Invite your friends, record expenses and keep everyone's balances organised.",
+      "Divide bills quickly and easily. Split equally or customise individual shares without the hassle of registration.",
+    features: [
+      "Quick and simple bill calculations.",
+      "Equal or custom expense splitting.",
+      "No account required.",
+    ],
+    imageAlt: "BillSplit expense calculation illustration",
+    ctaText: "Try BillSplit",
+    ctaLink: "/billsplit",
+    reverse: false,
+  },
+  {
+    title: "GroupSplit + Collaborations.",
+    description:
+      "Manage complex shared expenses collaboratively. Invite your friends, record expenses and keep everyone's balances organised.",
     features: [
       "Create trips and invite members.",
       "Every participant needs a registered account.",
       "Collaboratively track expenses and balances.",
     ],
-    imageAlt: "TripSplit travel expenses illustration",
+    imageAlt: "TripSplit expenses illustration",
     ctaText: "Discover TripSplit",
     ctaLink: "/tripsplit",
     reverse: false,

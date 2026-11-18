@@ -204,13 +204,7 @@ function Login() {
           </p>
         </section>
 
-        <aside className="auth-promo" aria-label="About Cashplit">
-          <h2>Shared expenses, without the awkward maths.</h2>
-          <p>
-            Cashplit keeps every bill, balance, and contribution clear so your
-            group can focus on the moments that matter.
-          </p>
-        </aside>
+        <aside className="auth-promo" aria-label="About Cashplit"></aside>
         </div>
       </main>
       <Footer />

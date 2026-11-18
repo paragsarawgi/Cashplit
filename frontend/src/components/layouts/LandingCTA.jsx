@@ -22,11 +22,11 @@ const LandingCTA = () => {
             Create Free Account
           </Button>
           <Button
-            href="/billsplit"
+            href="/groupsplit"
             variant="secondary"
             className="landing-cta__button landing-cta__button--muted"
           >
-            Try Instant BillSplit
+            Try GroupSplit
           </Button>
         </div>
       </div>

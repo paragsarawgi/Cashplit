@@ -204,16 +204,10 @@
   min-height: 400px;
   padding: 28px;
   background-color: var(--color-primary-dark);
+  background-image: url('../assets/herobg-dark.png');
+  background-size: auto 100%;
+  background-position: center;
   color: #ffffff;
-}
-
-.auth-promo__eyebrow {
-  margin-bottom: 12px;
-  color: #a7edc4;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
 }
 
 .auth-promo h2 {

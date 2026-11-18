@@ -301,13 +301,7 @@ function SignUp() {
           </p>
         </section>
 
-        <aside className="auth-promo" aria-label="About Cashplit">
-          <h2>Know who paid, who owes, and what comes next.</h2>
-          <p>
-            Create your Cashplit account and make shared spending feel simple,
-            transparent, and fair.
-          </p>
-        </aside>
+        <aside className="auth-promo" aria-label="About Cashplit"></aside>
         </div>
       </main>
       <Footer />
