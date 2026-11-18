@@ -1,6 +1,6 @@
 import "./Logo.css";
 import { Link } from "react-router";
-import logo from "../../assets/logo2.png";
+import logo from "../../assets/logo3.png";
 
 const Logo = () => {
   return (

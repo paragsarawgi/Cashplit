@@ -9,7 +9,12 @@ export function calculateSimpleGroupSplit(expenses) {
     const payer = expense.payer.trim();
     const amountPaise = parseAmountToPaise(expense.amount);
 
-    if (!payer || amountPaise === null || amountPaise <= 0) {
+    if (amountPaise === 0) {
+      contributions.set(payer, contributions.get(payer) || 0);
+      return;
+    }
+
+    if (!payer || amountPaise === null || amountPaise < 0) {
       invalidExpenseIds.push(expense.id);
       return;
     }

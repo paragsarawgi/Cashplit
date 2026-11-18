@@ -64,14 +64,16 @@ function Expenses({ expenses, onAddExpense, onChange, onRemove }) {
                   aria-invalid={hasInvalidAmount}
                 />
               </label>
-              <button
-                className="icon-button"
-                type="button"
-                onClick={() => onRemove(expense.id)}
-                aria-label={`Remove ${displayDescription}`}
-              >
-                ×
-              </button>
+              {expenses.length > 1 && (
+                <button
+                  className="icon-button"
+                  type="button"
+                  onClick={() => onRemove(expense.id)}
+                  aria-label={`Remove ${displayDescription}`}
+                >
+                  ×
+                </button>
+              )}
               {hasInvalidAmount && (
                 <span className="expense-error">Use a valid amount.</span>
               )}

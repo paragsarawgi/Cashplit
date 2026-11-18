@@ -282,7 +282,7 @@ function BillSplit() {
           </div>
           <Button variant="outline" onClick={handleReset}>
             <RestartAltRounded />
-            Reset calculator
+            Reset
           </Button>
         </header>
 

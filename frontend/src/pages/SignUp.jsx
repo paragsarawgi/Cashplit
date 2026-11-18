@@ -190,7 +190,7 @@ function SignUp() {
                   type={visiblePasswords.password ? "text" : "password"}
                   value={formData.password}
                   onChange={updateField}
-                  placeholder="At least 8 characters"
+                  placeholder="Atleast 8 characters"
                   autoComplete="new-password"
                   aria-invalid={Boolean(errors.password)}
                   aria-describedby={
@@ -229,7 +229,7 @@ function SignUp() {
                   }
                   value={formData.confirmPassword}
                   onChange={updateField}
-                  placeholder="Repeat your password"
+                  placeholder="Repeat password"
                   autoComplete="new-password"
                   aria-invalid={Boolean(errors.confirmPassword)}
                   aria-describedby={
@@ -302,7 +302,6 @@ function SignUp() {
         </section>
 
         <aside className="auth-promo" aria-label="About Cashplit">
-          <p className="auth-promo__eyebrow">Make it simple</p>
           <h2>Know who paid, who owes, and what comes next.</h2>
           <p>
             Create your Cashplit account and make shared spending feel simple,

@@ -1,4 +1,4 @@
-.group-split-page {
+﻿.group-split-page {
   min-height: 100%;
 }
 
@@ -43,6 +43,13 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(360px, 0.9fr);
   gap: 20px;
+}
+
+.group-split-input-column {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
 }
 
 .group-card,
@@ -99,11 +106,6 @@
   font-weight: 600;
 }
 
-.group-name-field {
-  width: 100%;
-  margin-top: 18px;
-}
-
 .group-field input {
   width: 100%;
   min-width: 0;
@@ -134,6 +136,32 @@
   color: var(--color-text-secondary);
   font-size: 11px;
   font-weight: 600;
+}
+
+.participant-count {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.participant-section-total {
+  display: grid;
+  flex-shrink: 0;
+  gap: 2px;
+  margin-left: auto;
+  text-align: right;
+}
+
+.participant-section-total span {
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.participant-section-total strong {
+  color: var(--color-primary-dark);
+  font-size: 14px;
 }
 
 .outline-button {
@@ -256,6 +284,66 @@
   color: #fff;
 }
 
+.group-results-details {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.results-edit-field {
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.results-edit-control {
+  position: relative;
+}
+
+.results-edit-control input,
+.results-edit-control textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 36px 9px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius-sm);
+  outline: 0;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+}
+
+.results-edit-control textarea {
+  min-height: 52px;
+  resize: vertical;
+}
+
+.results-edit-control input::placeholder,
+.results-edit-control textarea::placeholder {
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.results-edit-control input:focus,
+.results-edit-control textarea:focus {
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
+}
+
+.results-edit-control svg {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  width: 16px;
+  height: 16px;
+  color: rgba(255, 255, 255, 0.72);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.results-edit-control--textarea svg {
+  top: 12px;
+  transform: none;
+}
+
 .results-total {
   font-size: 22px;
 }
@@ -338,13 +426,6 @@
   grid-column: 1 / -1;
 }
 
-.group-login-prompt {
-  margin: 0;
-  padding: 13px 15px;
-  border: 1px solid #cfe8d8;
-  border-radius: var(--radius-sm);
-  background: var(--color-primary-light);
-}
 
 .group-login-prompt a {
   color: var(--color-primary-dark);
@@ -429,5 +510,287 @@
   .balance-table__head,
   .balance-table__row {
     grid-template-columns: 0.9fr 1.2fr 0.7fr;
+  }
+}
+
+/* =========================================================
+   GROUP SPLIT — PARTICIPANT & EXPENSE SECTION
+   Add this block at the END of GroupSplit.css.
+   It intentionally overrides only participant-related styles.
+   ========================================================= */
+
+/* Participant card */
+.group-participant {
+  padding: 15px 16px;
+  margin-bottom: 12px;
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 12px;
+  background: var(--color-surface, #fff);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.group-participant:hover {
+  border-color: var(--color-primary, #087a4b);
+}
+
+/* Number + name + remove button share one clean line */
+.group-participant__header {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.group-participant .participant-avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  font-size: 12px;
+  font-weight: 700;
+  margin: 0;
+  align-self: center;
+}
+
+.group-participant__payer {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.group-participant__payer > span {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.group-participant__payer input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 9px 40px 9px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  outline: none;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.group-participant__payer input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(8, 122, 75, 0.10);
+}
+
+/* The default person name is shown as a hint, not as entered text */
+.group-participant__payer input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 0.48;
+  font-weight: 400;
+}
+
+.participant-name-control {
+  position: relative;
+}
+
+.participant-remove {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  width: 26px;
+  height: 26px;
+  transform: translateY(-50%);
+}
+
+.participant-remove,
+.participant-amount-remove {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.participant-header-total {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-width: 76px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.participant-header-total span {
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.participant-header-total strong {
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Expense fields line up beneath the name field, not beneath the number */
+.participant-amounts {
+  margin: 10px 0 0 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.participant-amounts__items {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.participant-amount-row {
+  position: relative;
+  display: flex;
+  flex: 0 1 175px;
+  align-items: center;
+  min-width: 130px;
+  gap: 4px;
+  margin: 0;
+}
+
+.participant-amount-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.participant-amount-field .currency-input {
+  position: relative;
+  width: 100%;
+  min-height: 40px;
+}
+
+.participant-amount-field .currency-input:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(8, 122, 75, 0.10);
+}
+
+.participant-amount-field .currency-input span {
+  padding-left: 9px;
+  font-size: 11px;
+}
+
+.participant-amount-field .currency-input input {
+  min-width: 0;
+  padding: 8px 34px 8px 8px;
+  font-size: 13px;
+}
+
+.participant-amount-field .currency-input input.is-default-amount {
+  color: var(--color-text-secondary);
+  opacity: 0.55;
+}
+
+.participant-amount-remove {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  transform: translateY(-50%);
+}
+
+.participant-add-expense {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 36px;
+  flex: 0 0 34px;
+  padding: 0;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-primary-dark);
+  cursor: pointer;
+  transition:  border-color 0.2s ease, background 0.2s ease;
+}
+
+.participant-add-expense:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.participant-amount-row .expense-error {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  white-space: nowrap;
+}
+
+/* Compact layout on phones */
+@media (max-width: 600px) {
+  .group-participant {
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .group-participant__header {
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .group-participant__payer input {
+    height: 40px;
+    padding: 8px 36px 8px 10px;
+    font-size: 13px;
+  }
+
+  .participant-amounts {
+    margin: 9px 0 0 42px;
+  }
+
+  .participant-amounts__items {
+    gap: 7px;
+  }
+
+  .participant-amount-row {
+    flex-basis: 150px;
+    min-width: 120px;
+  }
+
+  .participant-add-expense {
+    width: 32px;
+    height: 34px;
+    flex-basis: 32px;
+  }
+
+  .participant-header-total {
+    min-width: 66px;
+  }
+
+  .participant-header-total strong {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 380px) {
+  .participant-amounts {
+    margin-left: 0;
+  }
+
+  .participant-amounts__items {
+    gap: 8px;
+  }
+
+  .participant-amount-row {
+    flex-basis: 100%;
+    min-width: 0;
   }
 }

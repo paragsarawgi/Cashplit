@@ -205,7 +205,6 @@ function Login() {
         </section>
 
         <aside className="auth-promo" aria-label="About Cashplit">
-          <p className="auth-promo__eyebrow">Split smarter</p>
           <h2>Shared expenses, without the awkward maths.</h2>
           <p>
             Cashplit keeps every bill, balance, and contribution clear so your

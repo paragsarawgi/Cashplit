@@ -94,13 +94,17 @@
 
 .auth-input::placeholder {
   color: #9aa39e;
+  font-size: 12px;
 }
 
 .auth-password-wrapper {
   position: relative;
+  width: 100%;
 }
 
 .auth-password-wrapper .auth-input {
+  width: 100%;
+  box-sizing: border-box;
   padding-right: 76px;
 }
 
@@ -116,6 +120,7 @@
   font: inherit;
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
   transform: translateY(-50%);
 }
 

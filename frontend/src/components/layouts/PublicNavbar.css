@@ -6,7 +6,10 @@
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
 }
-
+/* .logo {
+  width: 50px;
+  height: auto;
+} */
 .public-header--overlay {
   position: absolute;
   top: 0;

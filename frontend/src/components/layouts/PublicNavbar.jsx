@@ -23,8 +23,7 @@ const PublicNavbar = ({ overlay = false }) => {
   return (
     <header className={`public-header${overlay ? " public-header--overlay" : ""}`}>
       <nav className="public-navbar container">
-        <Logo />
-
+        <Logo className="logo" />
         {/* Mobile menu button */}
         <button
           className="mobile-menu-toggle"

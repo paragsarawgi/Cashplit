@@ -9,7 +9,6 @@ function TripSplit() {
     <>
       <main className="trip-split-placeholder">
         <section className="trip-split-placeholder__card">
-          <p className="trip-split-eyebrow">TripSplit</p>
           {isLoading ? (
             <h1>Checking your account...</h1>
           ) : user ? (

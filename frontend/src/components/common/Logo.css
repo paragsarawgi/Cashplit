@@ -7,8 +7,8 @@
 
 .logo-image {
   display: block;
-  width: 120px;
-  /* height: 64px; */
+  width: auto;
+  height: 64px;
   object-fit: cover;
   object-position: center;
 }
