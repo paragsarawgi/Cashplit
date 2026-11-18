@@ -37,9 +37,11 @@ function DashboardSidebar() {
 
   return (
     <aside className="dashboard-sidebar">
-      <div className="sidebar-brand">
-        <img src={logo} alt="" className="sidebar-brand__logo" />
-        <h2>Cashplit</h2>
+      <div>
+        <NavLink to="/dashboard" className="sidebar-brand">
+          <img src={logo} alt="" className="sidebar-brand__logo" />
+          <h2>Cashplit</h2>
+        </NavLink>
       </div>
       <nav className="sidebar-navigation">
         {[

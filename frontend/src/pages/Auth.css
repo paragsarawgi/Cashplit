@@ -4,14 +4,6 @@
   flex-direction: column;
 }
 
-.auth-layout .public-navbar {
-  min-height: 72px;
-}
-
-.auth-layout .site-footer {
-  padding: 16px 0;
-}
-
 .auth-page {
   flex: 1;
   display: grid;
@@ -30,6 +22,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
+  margin-top: 80px;
 }
 
 .auth-form-panel {
@@ -94,13 +87,17 @@
 
 .auth-input::placeholder {
   color: #9aa39e;
+  font-size: 12px;
 }
 
 .auth-password-wrapper {
   position: relative;
+  width: 100%;
 }
 
 .auth-password-wrapper .auth-input {
+  width: 100%;
+  box-sizing: border-box;
   padding-right: 76px;
 }
 
@@ -116,6 +113,7 @@
   font: inherit;
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
   transform: translateY(-50%);
 }
 

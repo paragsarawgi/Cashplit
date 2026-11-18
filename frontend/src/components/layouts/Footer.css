@@ -3,6 +3,7 @@
   padding: 28px 0;
   background-color: var(--color-surface);
   border-top: 1px solid var(--color-border);
+  height: 80px;
 }
 
 .site-footer__inner {

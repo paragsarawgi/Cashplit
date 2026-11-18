@@ -1,4 +1,3 @@
-import Logo from "../common/Logo";
 import "./Footer.css";
 
 const socialLinks = [
@@ -11,7 +10,6 @@ const Footer = () => {
     <footer className="site-footer">
       <div className="site-footer__inner container">
         <div className="site-footer__brand">
-          <Logo />
           <p>Made with ❤️ by Parag Sarawgi</p>
         </div>
 
