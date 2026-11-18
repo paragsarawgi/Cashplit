@@ -4,14 +4,6 @@
   flex-direction: column;
 }
 
-.auth-layout .public-navbar {
-  min-height: 72px;
-}
-
-.auth-layout .site-footer {
-  padding: 16px 0;
-}
-
 .auth-page {
   flex: 1;
   display: grid;
@@ -30,6 +22,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
+  margin-top: 80px;
 }
 
 .auth-form-panel {

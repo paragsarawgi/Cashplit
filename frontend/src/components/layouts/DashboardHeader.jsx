@@ -29,7 +29,7 @@ function DashboardHeader() {
           Create GroupSplit
         </Link>
 
-        <Link className="dashboard-action-btn secondary" to="/tripsplit">
+        <Link className="dashboard-action-btn primary" to="/tripsplit">
           <FlightTakeoffRounded />
           New TripSplit
         </Link>

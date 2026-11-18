@@ -90,10 +90,6 @@ function DashboardOverview({ dashboard }) {
           ) : (
             <div className="overview-empty-state">
               <p>{empty}</p>
-              <Link className="overview-empty-state__link" to={action}>
-                {actionLabel}
-                <ArrowForwardRounded />
-              </Link>
             </div>
           )}
         </section>

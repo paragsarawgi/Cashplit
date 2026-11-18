@@ -22,9 +22,10 @@ const PublicNavbar = ({ overlay = false }) => {
 
   return (
     <header className={`public-header${overlay ? " public-header--overlay" : ""}`}>
-      <nav className="public-navbar container">
+      <div className="public-navbar container">
+
         <Logo className="logo" />
-        {/* Mobile menu button */}
+
         <button
           className="mobile-menu-toggle"
           type="button"
@@ -38,45 +39,39 @@ const PublicNavbar = ({ overlay = false }) => {
           <span></span>
         </button>
 
-        {/* Navigation menu */}
         <div
           id="public-nav-menu"
           className={`public-nav-menu ${isMenuOpen ? "is-open" : ""}`}
           onClick={() => setIsMenuOpen(false)}
         >
-          <div className="nav-links">
-            <NavLink to="/" className="nav-link">Home</NavLink>
-            <NavLink to="/billsplit" className="nav-link">BillSplit</NavLink>
-            <NavLink to="/groupsplit" className="nav-link">GroupSplit</NavLink>
-          </div>
+          <NavLink to="/" className="nav-link">Home</NavLink>
+          <NavLink to="/groupsplit" className="nav-link">GroupSplit</NavLink>
 
-          <div className="nav-actions">
-            {!isLoading && (
-              user ? (
-                <>
-                  <NavLink to="/dashboard" className="login-link">
-                    Dashboard
-                  </NavLink>
-
-                  <Button onClick={handleLogout}>
-                    Log Out
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <NavLink to="/login" className="login-link">
-                    Log In
-                  </NavLink>
-
-                  <Button href="/signup">
-                    Get Started
-                  </Button>
-                </>
-              )
-            )}
-          </div>
+          {!isLoading && (
+            user ? (
+              <>
+                <NavLink to="/dashboard" className="nav-link">
+                  Dashboard
+                </NavLink>
+                <button className="nav-link logout-link" onClick={handleLogout}>
+                  Log Out
+                </button>
+              </>
+            ) : (
+              <NavLink to="/login" className="nav-link">
+                Log In
+              </NavLink>
+            )
+          )}
         </div>
-      </nav>
+
+        {!isLoading && !user && (
+          <div className="nav-cta">
+            <Button href="/signup">Get Started</Button>
+          </div>
+        )}
+
+      </div>
     </header>
   );
 };

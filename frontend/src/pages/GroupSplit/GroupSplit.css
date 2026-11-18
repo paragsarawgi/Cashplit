@@ -531,6 +531,7 @@
 
 .group-participant:hover {
   border-color: var(--color-primary, #087a4b);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 /* Number + name + remove button share one clean line */
