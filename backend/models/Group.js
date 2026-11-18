@@ -28,6 +28,15 @@ const groupSchema = new mongoose.Schema({
         type: String,
         trim: true,
     },
+    startDate: { type: Date },
+    endDate: { type: Date },
+    joinCode: { type: String, unique: true, sparse: true, index: true },
+    invitation: {
+        tokenHash: { type: String, select: false },
+        tokenEncrypted: { type: String, select: false },
+        expiresAt: { type: Date, default: null },
+        revokedAt: { type: Date, default: null },
+    },
     type: {
         type: String,
         enum: ["group", "trip"],

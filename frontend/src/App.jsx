@@ -2,7 +2,7 @@ import { Routes, Route } from "react-router";
 import Home from "./pages/Home/Home";
 import BillSplit from "./pages/BillSplit/BillSplit";
 import GroupSplit from "./pages/GroupSplit/GroupSplit";
-import TripSplit from "./pages/TripSplit/TripSplit";
+import TripSplit, { TripJoin } from "./pages/TripSplit/TripSplit";
 import Login from "./pages/Login";
 import SignUp from "./pages/SignUp";
 import NotFound from "./pages/NotFound/NotFound";
@@ -17,6 +17,7 @@ function App() {
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
       <Route path="/signup" element={<PublicRoute><SignUp /></PublicRoute>} />
+      <Route path="/trips/join/:token" element={<TripJoin />} />
       <Route
         element={<DashboardLayout />}
       >
@@ -33,6 +34,7 @@ function App() {
         <Route path="/groupsplit" element={<GroupSplit />} />
         <Route path="/groupsplit/:groupId" element={<GroupSplit />} />
         <Route path="/tripsplit" element={<TripSplit />} />
+        <Route path="/tripsplit/:tripId" element={<TripSplit />} />
       </Route>
       <Route path="*" element={<NotFound />} />
     </Routes>

@@ -80,7 +80,7 @@ function DashboardOverview({ dashboard }) {
                   <strong>{formatCurrency(record.totalPaise)}</strong>
                   <div className="overview-record__footer">
                     <span>{formatDate(record.updatedAt || record.createdAt)}</span>
-                    <Link to={key === "billSplits" ? `/billsplit/${record._id}` : key === "groups" ? `/groupsplit/${record._id}` : "/tripsplit"}>
+                    <Link to={key === "billSplits" ? `/billsplit/${record._id}` : key === "groups" ? `/groupsplit/${record._id}` : `/tripsplit/${record._id}`}>
                       Open
                     </Link>
                   </div>
