@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useLocation } from "react-router";
 import API_BASE_URL from "../config/api.js";
 import useAuth from "../hooks/useAuth";
 import { Link } from "react-router";
@@ -19,6 +19,7 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const navigate = useNavigate();
+  const location = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState("");
   const updateField = (event) => {
@@ -82,7 +83,8 @@ function Login() {
       }
 
     setUser(data.user);
-    navigate("/dashboard");
+    const next = new URLSearchParams(location.search).get("next");
+    navigate(next && next.startsWith("/") ? next : "/dashboard");
   } catch (error) {
     setServerError(
       error.message || "Unable to connect to the server. Please try again.",

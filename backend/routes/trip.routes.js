@@ -1,0 +1,16 @@
+import express from "express";
+import isAuthenticated from "../middlewares/isAuthenticated.js";
+import { createTrip, getTrips, getTrip, previewInvitation, joinTrip, refreshInvitation, revokeInvitation, getInvitation, updateTrip, removeTripMember, deleteTrip } from "../controllers/trip.controller.js";
+const router = express.Router();
+router.get("/invite/:token", previewInvitation);
+router.post("/", isAuthenticated, createTrip);
+router.get("/", isAuthenticated, getTrips);
+router.post("/join", isAuthenticated, joinTrip);
+router.get("/:tripId", isAuthenticated, getTrip);
+router.get("/:tripId/invitation", isAuthenticated, getInvitation);
+router.put("/:tripId", isAuthenticated, updateTrip);
+router.delete("/:tripId", isAuthenticated, deleteTrip);
+router.delete("/:tripId/members/:memberId", isAuthenticated, removeTripMember);
+router.post("/:tripId/invitation", isAuthenticated, refreshInvitation);
+router.delete("/:tripId/invitation", isAuthenticated, revokeInvitation);
+export default router;

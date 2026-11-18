@@ -104,6 +104,14 @@ export const createSettlement = async (req, res, next) => {
             error.statusCode = 403;
             throw error;
         }
+        if (group.type === "trip") {
+            const caller = group.members.find(member => member.user?.equals(userId));
+            if (!caller?._id.equals(from)) {
+                const error = new Error("Trip members can only record settlements they are paying");
+                error.statusCode = 403;
+                throw error;
+            }
+        }
         // 4. Validate participants
         const fromExists = group.members.some(
             member => member._id.equals(from)
