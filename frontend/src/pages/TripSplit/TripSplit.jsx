@@ -111,6 +111,7 @@ function TripSplit() {
   const [balances, setBalances] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [joinCode, setJoinCode] = useState("");
   const [invite, setInvite] = useState(location.state?.invite || null);
   const [settingsOpen, setSettingsOpen] = useState(
@@ -179,6 +180,10 @@ function TripSplit() {
   }, [tripId, user]);
   const create = async (event) => {
     event.preventDefault();
+    if (!user) {
+      setLoginModalOpen(true);
+      return;
+    }
     try {
       const data = await request("/api/trips", {
         method: "POST",
@@ -198,6 +203,10 @@ function TripSplit() {
   };
   const joinByCode = async (event) => {
     event.preventDefault();
+    if (!user) {
+      setLoginModalOpen(true);
+      return;
+    }
     try {
       const data = await request("/api/trips/join", {
         method: "POST",
@@ -261,11 +270,11 @@ function TripSplit() {
     await navigator.clipboard.writeText(value);
     setNotice("Copied to clipboard.");
   };
-  if (!user)
+  if (!user && tripId)
     return (
       <main className="trip-page">
         <section className="trip-card">
-          <h1>Manage complex shared expenses.</h1>
+          <h1>Log in to view this TripSplit.</h1>
           <Link className="trip-primary" to="/login">
             Log in
           </Link>
@@ -276,14 +285,61 @@ function TripSplit() {
     return (
       <main className="trip-page">
         <header className="trip-landing-heading">
-          <p className="trip-eyebrow">TripSplit</p>
           <h1>Manage complex shared expenses.</h1>
           <p>
             Collaborate with registered members, track shared spending, and
             settle clearly.
           </p>
         </header>
-        <section className="trip-list-section">
+        <div className="trip-setup-grid">
+          <section className="trip-create-card">
+            <div className="trip-section-title">
+              <h2>Create new TripSplit</h2>
+              <AddRounded />
+            </div>
+            <form className="trip-form" onSubmit={create} noValidate={!user}>
+              <label>
+                TripSplit name
+                <input
+                  required
+                  value={createForm.name}
+                  onChange={(event) =>
+                    setCreateForm({ ...createForm, name: event.target.value })
+                  }
+                  placeholder="e.g. Flat expenses"
+                />
+              </label>
+              <label>
+                Description <span>(optional)</span>
+                <textarea
+                  value={createForm.description}
+                  onChange={(event) =>
+                    setCreateForm({
+                      ...createForm,
+                      description: event.target.value,
+                    })
+                  }
+                  placeholder="What are you sharing?"
+                />
+              </label>
+              <button className="trip-primary">Create TripSplit</button>
+            </form>
+          </section>
+          <section className="trip-join-card">
+            <h2>Join an existing TripSplit</h2>
+            <p>Ask an admin for the joining code.</p>
+            <form className="trip-form trip-join-form" onSubmit={joinByCode} noValidate={!user}>
+              <input
+                value={joinCode}
+                onChange={(event) => setJoinCode(event.target.value)}
+                placeholder="16-character joining code"
+                required
+              />
+              <button className="trip-secondary">Join</button>
+            </form>
+          </section>
+        </div>
+        {user && <section className="trip-list-section">
           <div className="trip-section-title">
             <h2>Your TripSplits</h2>
             <span>{trips.length} saved</span>
@@ -296,7 +352,7 @@ function TripSplit() {
                     <strong>{item.name}</strong>
                     <span>
                       {item.members.length} members ·{" "}
-                      {item.role === "admin" ? "Admin" : "Member"}
+                      {item.role === "admin" ? "admin" : "member"}
                     </span>
                   </Link>
                   {item.role === "admin" && (
@@ -334,56 +390,44 @@ function TripSplit() {
               No TripSplits yet. Create one below or join with a secure code.
             </p>
           )}
-        </section>
-        <div className="trip-setup-grid">
-          <section className="trip-create-card">
-            <div className="trip-section-title">
-              <h2>New TripSplit</h2>
-              <AddRounded />
-            </div>
-            <form className="trip-form" onSubmit={create}>
-              <label>
-                TripSplit name
-                <input
-                  required
-                  value={createForm.name}
-                  onChange={(event) =>
-                    setCreateForm({ ...createForm, name: event.target.value })
-                  }
-                  placeholder="e.g. Flat expenses"
-                />
-              </label>
-              <label>
-                Description <span>(optional)</span>
-                <textarea
-                  value={createForm.description}
-                  onChange={(event) =>
-                    setCreateForm({
-                      ...createForm,
-                      description: event.target.value,
-                    })
-                  }
-                  placeholder="What are you sharing?"
-                />
-              </label>
-              <button className="trip-primary">Create TripSplit</button>
-            </form>
-          </section>
-          <section className="trip-join-card">
-            <h2>Join an existing TripSplit</h2>
-            <p>Ask an admin for the joining code.</p>
-            <form className="trip-form trip-join-form" onSubmit={joinByCode}>
-              <input
-                value={joinCode}
-                onChange={(event) => setJoinCode(event.target.value)}
-                placeholder="16-character joining code"
-                required
-              />
-              <button className="trip-secondary">Join</button>
-            </form>
-          </section>
-        </div>
+        </section>}
         {error && <p className="trip-error">{error}</p>}
+        {loginModalOpen && (
+          <div
+            className="trip-auth-overlay"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) {
+                setLoginModalOpen(false);
+              }
+            }}
+          >
+            <section
+              className="trip-auth-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="trip-auth-title"
+              aria-describedby="trip-auth-description"
+            >
+              <button
+                type="button"
+                className="trip-auth-close"
+                aria-label="Close login prompt"
+                onClick={() => setLoginModalOpen(false)}
+              >
+                <CloseRounded />
+              </button>
+              <h2 id="trip-auth-title">We require user info</h2>
+              <p id="trip-auth-description">Login for free</p>
+              <button
+                type="button"
+                className="trip-primary trip-auth-login"
+                onClick={() => navigate("/login")}
+              >
+                Login
+              </button>
+            </section>
+          </div>
+        )}
       </main>
     );
   if (!trip)
@@ -403,7 +447,7 @@ function TripSplit() {
       </Link>
       <header className="trip-heading">
         <div>
-          <h1>{trip.name} <span className="trip-role">{"{"}{trip.role === "admin" ? "Admin" : "Member"}{"}"}</span></h1>
+          <h1>{trip.name} <span className="trip-role">{trip.role === "admin" ? "admin" : "member"}</span></h1>
           <p>
             {trip.description || "Shared expenses"} · {trip.members.length}{" "}
             members
@@ -432,7 +476,7 @@ function TripSplit() {
               <span>{member.name?.[0]?.toUpperCase()}</span>
               <div>
                 <strong>{member.name}</strong>
-                <small>{member.role === "admin" ? "Admin" : "Member"}</small>
+                <small>{member.role === "admin" ? "admin" : "member"}</small>
               </div>
               {isAdmin && member.role !== "admin" && (
                 <button
@@ -507,7 +551,7 @@ function TripSplit() {
                 </label>
               ))}
             </div>
-            <small>Paid by you ({current?.name}).</small>
+            {/* <small>Paid by you ({current?.name}).</small> */}
             <button className="trip-primary">
               <AddRounded /> Add expense
             </button>

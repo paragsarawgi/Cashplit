@@ -149,3 +149,25 @@ export const getBillSplitById = async (req, res) => {
     });
   }
 };
+export const deleteBillSplit = async (req, res, next) => {
+  try {
+    const { billSplitId } = req.params;
+
+    const billSplit = await BillSplit.findOneAndDelete({
+      _id: billSplitId,
+      createdBy: req.user._id,
+    });
+
+    if (!billSplit) {
+      return res.status(404).json({
+        message: "BillSplit not found or you are not authorized to delete it.",
+      });
+    }
+
+    return res.status(200).json({
+      message: "BillSplit deleted successfully.",
+    });
+  } catch (error) {
+    next(error);
+  }
+};

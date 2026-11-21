@@ -737,51 +737,57 @@
 
 /* Compact layout on phones */
 @media (max-width: 600px) {
+  .group-split-header p{
+    display: none;
+  }
   .group-participant {
     padding: 12px;
     margin-bottom: 10px;
   }
-
+  
   .group-participant__header {
     grid-template-columns: 34px minmax(0, 1fr) auto;
     gap: 8px;
   }
-
+  
   .group-participant__payer input {
     height: 40px;
     padding: 8px 36px 8px 10px;
     font-size: 13px;
   }
-
+  
   .participant-amounts {
     margin: 9px 0 0 42px;
   }
-
+  
   .participant-amounts__items {
     gap: 7px;
   }
-
+  
   .participant-amount-row {
     flex-basis: 150px;
     min-width: 120px;
   }
-
+  
   .participant-add-expense {
     width: 32px;
     height: 34px;
     flex-basis: 32px;
   }
-
+  
   .participant-header-total {
     min-width: 66px;
   }
-
+  
   .participant-header-total strong {
     font-size: 11px;
   }
 }
 
 @media (max-width: 380px) {
+  .group-split-header p{
+    display: none;
+  }
   .participant-amounts {
     margin-left: 0;
   }

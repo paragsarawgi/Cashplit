@@ -389,7 +389,7 @@ function GroupSplit() {
 
             <div className="expense-list">
               <div className="expense-list__heading">
-                <span>Add each person once and enter their expenses below.</span>
+                <span>Add person name and their expenses</span>
 
                 <button
                   className="outline-button"

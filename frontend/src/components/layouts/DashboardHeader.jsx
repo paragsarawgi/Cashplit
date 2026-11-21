@@ -20,19 +20,19 @@ function DashboardHeader() {
       </div>
 
       <div className="dashboard-actions">
-        <Link className="dashboard-action-btn secondary" to="/billsplit">
-          <ReceiptLongRounded />
-          New BillSplit
-        </Link>
         <Link className="dashboard-action-btn primary" to="/groupsplit">
           <GroupAddRounded />
-          Create GroupSplit
+          GroupSplit
         </Link>
-
         <Link className="dashboard-action-btn primary" to="/tripsplit">
           <FlightTakeoffRounded />
-          New TripSplit
+          TripSplit
         </Link>
+        <Link className="dashboard-action-btn primary" to="/billsplit">
+          <ReceiptLongRounded />
+          BillSplit
+        </Link>
+
       </div>
     </header>
   );
