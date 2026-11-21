@@ -165,3 +165,33 @@ export const getGroupById = async (req, res) => {
         });
     }
 };
+export const deleteGroup = async (req, res, next) => {
+  try {
+    const { groupId } = req.params;
+
+    // Only the user who created this GroupSplit can delete it
+    const group = await Group.findOne({
+      _id: groupId,
+      createdBy: req.user._id,
+      type: "group",
+    });
+
+    if (!group) {
+      return res.status(404).json({
+        message: "GroupSplit not found or you are not authorized to delete it.",
+      });
+    }
+
+    // Delete expenses associated with this group
+    await Expense.deleteMany({ group: group._id });
+
+    // Delete the group itself
+    await group.deleteOne();
+
+    return res.status(200).json({
+      message: "GroupSplit deleted successfully.",
+    });
+  } catch (error) {
+    next(error);
+  }
+};

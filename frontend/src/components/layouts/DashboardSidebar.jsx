@@ -1,3 +1,4 @@
+
 import { NavLink, useNavigate } from "react-router";
 import { useState } from "react";
 import DashboardRounded from "@mui/icons-material/DashboardRounded";
@@ -35,21 +36,24 @@ function DashboardSidebar() {
     }
   };
 
+  const navigationLinks = [
+    { to: "/dashboard", label: "Dashboard", Icon: DashboardRounded, end: true },
+    { to: "/billsplit", label: "BillSplit", Icon: ReceiptLongRounded },
+    { to: "/groupsplit", label: "GroupSplit", Icon: GroupsRounded },
+    { to: "/tripsplit", label: "TripSplit", Icon: FlightTakeoffRounded },
+  ];
+
   return (
     <aside className="dashboard-sidebar">
-      <div>
-        <NavLink to="/dashboard" className="sidebar-brand">
+      <div className="sidebar-brand-container">
+        <NavLink to="/" className="sidebar-brand">
           <img src={logo} alt="" className="sidebar-brand__logo" />
           <h2>Cashplit</h2>
         </NavLink>
       </div>
+
       <nav className="sidebar-navigation">
-        {[
-          { to: "/dashboard", label: "Dashboard", Icon: DashboardRounded, end: true },
-          { to: "/billsplit", label: "BillSplit", Icon: ReceiptLongRounded },
-          { to: "/groupsplit", label: "GroupSplit", Icon: GroupsRounded },
-          { to: "/tripsplit", label: "TripSplit", Icon: FlightTakeoffRounded },
-        ].map(({ to, label, Icon, end }) => (
+        {navigationLinks.map(({ to, label, Icon, end }) => (
           <NavLink
             to={to}
             className={({ isActive }) =>
@@ -68,6 +72,7 @@ function DashboardSidebar() {
           </NavLink>
         ))}
       </nav>
+
       <div className="sidebar-bottom">
         {user ? (
           <>
