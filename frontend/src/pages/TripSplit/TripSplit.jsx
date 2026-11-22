@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import AddRounded from "@mui/icons-material/AddRounded";
 import ArrowBackRounded from "@mui/icons-material/ArrowBackRounded";
@@ -149,39 +149,105 @@ const computeDynamicBalances = (members = [], expenses = []) => {
   return { balances, suggestedSettlements };
 };
 
+
 export function TripJoin() {
   const { token } = useParams();
   const { user, isLoading } = useAuth();
   const navigate = useNavigate();
+
   const [trip, setTrip] = useState(null);
   const [error, setError] = useState("");
   const [joining, setJoining] = useState(false);
 
+  // Prevent the automatic join request from running more than once.
+  const joinStartedRef = useRef(false);
+
+  // Step 1: Fetch and validate the invitation.
   useEffect(() => {
-    request(`/api/trips/invite/${token}`)
-      .then((data) => setTrip(data.trip))
-      .catch((err) => setError(err.message));
+    let cancelled = false;
+
+    setTrip(null);
+    setError("");
+    setJoining(false);
+    joinStartedRef.current = false;
+
+    const loadInvitation = async () => {
+      try {
+        const data = await request(`/api/trips/invite/${token}`);
+
+        if (!cancelled) {
+          setTrip(data.trip);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.message);
+        }
+      }
+    };
+
+    loadInvitation();
+
+    return () => {
+      cancelled = true;
+    };
   }, [token]);
 
-  const join = async () => {
-    try {
-      setJoining(true);
-      const data = await request("/api/trips/join", {
-        method: "POST",
-        body: JSON.stringify({ invitationToken: token }),
-      });
-      navigate(`/tripsplit/${data.trip._id}`);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setJoining(false);
+  // Step 2: Automatically join after both authentication and
+  // invitation loading have completed.
+  useEffect(() => {
+    if (isLoading || !user || !trip || joining || joinStartedRef.current) {
+      return;
     }
-  };
 
-  if (isLoading || (!trip && !error)) {
+    // Set this synchronously before starting the request.
+    // This prevents duplicate requests, including in React Strict Mode.
+    joinStartedRef.current = true;
+
+    const joinTrip = async () => {
+      try {
+        setJoining(true);
+        setError("");
+
+        const data = await request("/api/trips/join", {
+          method: "POST",
+          body: JSON.stringify({ invitationToken: token }),
+        });
+
+        navigate(`/tripsplit/${data.trip._id}`, {
+          replace: true,
+        });
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setJoining(false);
+      }
+    };
+
+    joinTrip();
+  }, [isLoading, user, trip, joining, token, navigate]);
+
+  // Step 3: A valid invitation but no session. Send the visitor to login and
+  // return here afterwards. Login and signup both preserve `returnTo`.
+  useEffect(() => {
+    if (isLoading || user || !trip) return;
+
+    navigate(`/login?returnTo=${encodeURIComponent(`/trips/join/${token}`)}`, {
+      replace: true,
+    });
+  }, [isLoading, user, trip, token, navigate]);
+
+  // Wait until authentication and invitation loading are complete.
+  if (isLoading || (!trip && !error) || (user && joining) || (!user && trip)) {
+    const statusText =
+      isLoading || !trip
+        ? "Loading invitation…"
+        : user
+          ? "Joining TripSplit…"
+          : "Redirecting to login…";
+
     return (
       <main className="trip-page">
-        <p className="trip-status-text">Loading invitation…</p>
+        <p className="trip-status-text">{statusText}</p>
       </main>
     );
   }
@@ -190,10 +256,13 @@ export function TripJoin() {
     return (
       <main className="trip-page">
         <section className="trip-card trip-join-card-box">
-          <h1>Invitation unavailable</h1>
+          <h1>Unable to continue</h1>
           <p className="trip-error" role="alert">
             {error}
           </p>
+          <Link className="trip-btn trip-btn-primary" to="/tripsplit">
+            Go to TripSplit
+          </Link>
         </section>
       </main>
     );
@@ -203,22 +272,23 @@ export function TripJoin() {
     <main className="trip-page trip-join">
       <section className="trip-card trip-join-card-box">
         <span className="trip-micro-tag">TripSplit Invitation</span>
+
         <h1>Join {trip.name}</h1>
+
         <p className="trip-subtitle">
           {trip.memberCount} members · Created {formatDate(trip.startDate)}
         </p>
+
         {user ? (
-          <button
-            className="trip-btn trip-btn-primary"
-            onClick={join}
-            disabled={joining}
-          >
-            {joining ? "Joining…" : "Join shared expenses"}
-          </button>
+          <p className="trip-status-text">
+            Preparing to join TripSplit…
+          </p>
         ) : (
           <Link
             className="trip-btn trip-btn-primary"
-            to={`/login?next=${encodeURIComponent(`/trips/join/${token}`)}`}
+            to={`/login?returnTo=${encodeURIComponent(
+              `/trips/join/${token}`
+            )}`}
           >
             Log in to join
           </Link>
@@ -227,6 +297,7 @@ export function TripJoin() {
     </main>
   );
 }
+
 
 function TripSplit() {
   const { user } = useAuth();

@@ -86,7 +86,7 @@ export const joinTrip = async (req, res, next) => {
         const joinedTrip = await Group.findOneAndUpdate(
             { _id: trip._id, "members.user": { $ne: req.user._id } },
             { $push: { members: { name: req.user.username, user: req.user._id, role: "member" } } },
-            { new: true },
+            { returnDocument: "after" },
         );
         res.json({ message: joinedTrip ? "You joined the trip" : "You are already a member of this trip", alreadyMember: !joinedTrip, trip: publicTrip(joinedTrip || trip) });
     } catch (error) { next(error); }

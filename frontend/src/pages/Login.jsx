@@ -66,8 +66,14 @@ function Login() {
         throw new Error(data.message || "Invalid username or password.");
       }
       setUser(data.user);
-      const next = new URLSearchParams(location.search).get("next");
-      navigate(next && next.startsWith("/") ? next : "/dashboard");
+      const params = new URLSearchParams(location.search);
+      const returnTo = params.get("returnTo") || params.get("next");
+      const safeReturnTo =
+        returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//")
+          ? returnTo
+          : "/dashboard";
+
+      navigate(safeReturnTo, { replace: true });
     } catch (error) {
       setServerError(
         error.message || "Unable to connect to the server. Please try again."
@@ -174,7 +180,7 @@ function Login() {
               </form>
               <p className="auth-switch">
                 Don&apos;t have an account?{" "}
-                <Link className="auth-link" to="/signup">
+                <Link className="auth-link" to={`/signup${location.search}`}>
                   Create one
                 </Link>
               </p>
