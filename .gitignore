@@ -22,4 +22,5 @@ build/
 .vscode/
 
 # gpt instruction files
-gptInstruction.md
+claude.md
+    

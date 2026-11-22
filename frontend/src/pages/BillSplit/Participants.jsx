@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import AddRounded from "@mui/icons-material/AddRounded";
+import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
 import GroupsRounded from "@mui/icons-material/GroupsRounded";
-import Button from "../../components/common/Button";
-import {
-  formatCurrency,
-  formatPaiseForInput,
-} from "../../utils/billCalculations";
+import { formatPaiseForInput } from "../../utils/billCalculations";
+
+const getDisplayName = (participant) =>
+  participant.name.trim() || participant.defaultName;
 
 function Participants({
   participants,
@@ -18,71 +18,55 @@ function Participants({
   onNameChange,
   onCustomShareChange,
 }) {
-  const [error, setError] = useState("");
-  const [isExpanded, setIsExpanded] = useState(true);
+  const listRef = useRef(null);
+  const focusNewRow = useRef(false);
 
-  const participantSummary = participants
-    .slice(0, 3)
-    .map((participant) => participant.name || "Unnamed person")
-    .join(", ");
-  const remainingCount = participants.length - 3;
+  // New people are prepended, so the first row is the one just added. The
+  // default name ("Person 2") is a placeholder, exactly like expenses, so the
+  // cursor just sits in the empty field. Focus only after an explicit "add".
+  useEffect(() => {
+    if (!focusNewRow.current) {
+      return;
+    }
+    focusNewRow.current = false;
+    listRef.current?.querySelector(".participant-row__name input")?.focus();
+  }, [participants.length]);
 
   const handleAddParticipant = () => {
-    const result = onAddParticipant();
-    setError(result ?? "");
+    focusNewRow.current = true;
+    onAddParticipant();
   };
 
+  const countLabel = `${participants.length} ${participants.length === 1 ? "person" : "people"}`;
+
   return (
-    <section
-      className={`bill-card participants${isExpanded ? "" : " is-collapsed"}`}
-      aria-labelledby="participants-title"
-    >
-      <div className="bill-card__heading">
-        <div className="bill-section-heading">
-          <span className="bill-section-icon" aria-hidden="true">
+    <section className="bill-card participants" aria-labelledby="participants-title">
+      <div className="bill-card__header">
+        <div className="bill-card__heading">
+          <span className="bill-card__icon" aria-hidden="true">
             <GroupsRounded />
           </span>
-          <h2 id="participants-title">
-            Participants <span className="participant-count">({participants.length} people)</span>
-          </h2>
+          <div className="bill-card__text">
+            <h2 className="bill-card__title" id="participants-title">
+              Participants
+            </h2>
+            <p className="bill-card__subtitle">{countLabel}</p>
+          </div>
         </div>
-        <div className="participant-actions">
-          <button
-            className="participant-toggle"
-            type="button"
-            aria-controls="participants-list"
-            aria-expanded={isExpanded}
-            onClick={() => setIsExpanded((current) => !current)}
-          >
-            <span>{isExpanded ? "Collapse" : "View Participants"}</span>
-            <span
-              className={`participant-toggle__arrow${isExpanded ? " is-expanded" : ""}`}
-              aria-hidden="true"
-            />
-          </button>
-          <Button
-            variant="outline"
-            className="compact-button"
-            onClick={handleAddParticipant}
-          >
-            <AddRounded />
-            Add person
-          </Button>
-        </div>
+        <button
+          className="bill-action"
+          type="button"
+          onClick={handleAddParticipant}
+          aria-label="Add person"
+          title="Add person"
+        >
+          <AddRounded />
+        </button>
       </div>
-      <p className="participant-hint">
-        Add everyone who should be included in the split.
-      </p>
-      {error && <p className="field-error" role="alert">{error}</p>}
-      {!isExpanded && (
-        <p className="participant-summary">
-          {participantSummary}
-          {remainingCount > 0 && ` and ${remainingCount} others`}
-        </p>
-      )}
 
-      <ul className="participant-list" id="participants-list">
+      <ul className="bill-scroll participant-list" ref={listRef}>
         {participants.map((participant) => {
+          const displayName = getDisplayName(participant);
           const equalShare = equalShares.find(
             (share) => share.participantId === participant.id,
           );
@@ -92,32 +76,37 @@ function Participants({
           const isManual = Boolean(manualShares[participant.id]);
 
           return (
-            <li className="participant-row" key={participant.id}>
-              <span className="participant-avatar" aria-hidden="true">
-                {participant.name.charAt(0).toUpperCase()}
-              </span>
-              <label className="participant-name-input">
+            <li className="bill-row participant-row" key={participant.id}>
+              <label
+                className={`bill-field participant-row__name${participant.isCreator ? " is-readonly" : ""}`}
+              >
                 <span className="sr-only">Participant name</span>
                 <input
+                  className="bill-field__input"
                   type="text"
                   value={participant.name}
-                  disabled={participant.isCreator}
+                  placeholder={participant.defaultName}
+                  readOnly={participant.isCreator}
+                  title={displayName}
                   onChange={(event) =>
                     onNameChange(participant.id, event.target.value)
                   }
                 />
                 {participant.isCreator && (
-                  <small className="paid-by-label">(Paid by)</small>
+                  <small className="bill-field__tag">Paid by</small>
                 )}
               </label>
 
               {mode === "custom" ? (
-                <label className={`participant-amount${isManual ? " is-manual" : ""}`}>
-                  <span className="sr-only">
-                    Amount owed by {participant.name}
+                <label
+                  className={`bill-field participant-row__amount${isManual ? " is-manual" : ""}`}
+                >
+                  <span className="sr-only">Amount owed by {displayName}</span>
+                  <span className="bill-field__prefix" aria-hidden="true">
+                    Rs.
                   </span>
-                  <span className="field__prefix" aria-hidden="true">Rs.</span>
                   <input
+                    className="bill-field__input"
                     type="text"
                     inputMode="decimal"
                     placeholder="0.00"
@@ -130,24 +119,36 @@ function Participants({
                       onCustomShareChange(participant.id, event.target.value)
                     }
                   />
-                  <small>{isManual ? "Manual" : "Auto"}</small>
+                  <small className="bill-field__tag">
+                    {isManual ? "Manual" : "Auto"}
+                  </small>
                 </label>
               ) : (
-                <span className="participant-share">
-                  {formatCurrency(equalShare?.amountPaise ?? 0)}
-                </span>
+                <label className="bill-field participant-row__amount is-static">
+                  <span className="sr-only">Amount owed by {displayName}</span>
+                  <span className="bill-field__prefix" aria-hidden="true">
+                    Rs.
+                  </span>
+                  <input
+                    className="bill-field__input"
+                    type="text"
+                    value={formatPaiseForInput(equalShare?.amountPaise ?? 0)}
+                    readOnly
+                    tabIndex={-1}
+                    aria-readonly="true"
+                  />
+                </label>
               )}
 
-              {!participant.isCreator && (
-                <button
-                  className="icon-button"
-                  type="button"
-                  onClick={() => onRemoveParticipant(participant.id)}
-                  aria-label={`Remove ${participant.name}`}
-                >
-                  ×
-                </button>
-              )}
+              <button
+                className="bill-icon-button participant-row__remove"
+                type="button"
+                onClick={() => onRemoveParticipant(participant.id)}
+                disabled={participant.isCreator}
+                aria-label={`Remove ${displayName}`}
+              >
+                <DeleteOutlineRounded />
+              </button>
             </li>
           );
         })}

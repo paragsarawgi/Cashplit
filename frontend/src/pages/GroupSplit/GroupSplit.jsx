@@ -1,9 +1,10 @@
-
-import { useMemo, useState, useEffect } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
+import AccountBalanceWalletRounded from "@mui/icons-material/AccountBalanceWalletRounded";
 import AddRounded from "@mui/icons-material/AddRounded";
-import EditRounded from "@mui/icons-material/EditRounded";
-import GroupsRounded from "@mui/icons-material/GroupsRounded";
+import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
+import PaymentsRounded from "@mui/icons-material/PaymentsRounded";
+import ReceiptLongRounded from "@mui/icons-material/ReceiptLongRounded";
 import RestartAltRounded from "@mui/icons-material/RestartAltRounded";
 import SaveRounded from "@mui/icons-material/SaveRounded";
 
@@ -17,6 +18,11 @@ import {
 import { calculateSimpleGroupSplit } from "../../utils/groupCalculations";
 import "./GroupSplit.css";
 
+const DEFAULT_GROUP_NAME = "Group 1";
+const DEFAULT_GROUP_DESCRIPTION = "Group Description";
+const GROUP_NAME_MAX_LENGTH = 80;
+const GROUP_DESCRIPTION_MAX_LENGTH = 240;
+
 let idSequence = 0;
 
 const createId = () => {
@@ -24,32 +30,52 @@ const createId = () => {
   return `expense-${Date.now()}-${idSequence}`;
 };
 
-// Create an individual amount
+// Defaults live in placeholders: `amount` / `payer` hold only what the user
+// typed ("" = untouched), so typing overwrites the default instead of
+// continuing it.
 const createAmount = () => ({
   id: createId(),
-  amount: "0",
+  amount: "",
 });
 
-// Create a person with one initial amount
-const createParticipant = (name = "") => ({
+const createParticipant = (defaultName, payer = "") => ({
   id: createId(),
-  payer: name,
+  payer,
+  defaultName,
   amounts: [createAmount()],
 });
+
+const getPayerName = (participant) =>
+  participant.payer.trim() || participant.defaultName;
 
 function GroupSplit() {
   const { groupId } = useParams();
   const { user } = useAuth();
 
-  const [groupName, setGroupName] = useState("Group 1");
-  const [groupDescription, setGroupDescription] = useState("Sunday Dayout");
+  const personSequence = useRef(1);
+  const pendingFocus = useRef(null);
+  const listRef = useRef(null);
+
+  const [groupName, setGroupName] = useState("");
+  const [groupDescription, setGroupDescription] = useState("");
   const [participants, setParticipants] = useState(() => [
-    createParticipant(""),
+    createParticipant("Person 1"),
   ]);
 
   const [formError, setFormError] = useState("");
   const [saveMessage, setSaveMessage] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+
+  // Focus a freshly added person / expense field, only after an explicit
+  // "add" click (never when a saved group loads).
+  useEffect(() => {
+    if (!pendingFocus.current) {
+      return;
+    }
+    const focusId = pendingFocus.current;
+    pendingFocus.current = null;
+    listRef.current?.querySelector(`[data-focus-id="${focusId}"]`)?.focus();
+  }, [participants]);
 
   // Load an existing group
   useEffect(() => {
@@ -76,8 +102,8 @@ function GroupSplit() {
 
         if (!isCurrent) return;
 
-        setGroupName(data.group.name);
-        setGroupDescription(data.group.description || "Sunday Dayout");
+        setGroupName(data.group.name ?? "");
+        setGroupDescription(data.group.description ?? "");
 
         // Group existing expenses by payer
         const groupedExpenses = new Map();
@@ -107,12 +133,17 @@ function GroupSplit() {
 
         const loadedParticipants = Array.from(
           groupedExpenses.values(),
-        );
+        ).map((participant, index) => ({
+          ...participant,
+          defaultName: `Person ${index + 1}`,
+        }));
+
+        personSequence.current = Math.max(loadedParticipants.length, 1);
 
         setParticipants(
           loadedParticipants.length > 0
             ? loadedParticipants
-            : [createParticipant()],
+            : [createParticipant("Person 1")],
         );
 
         setFormError("");
@@ -130,14 +161,15 @@ function GroupSplit() {
     };
   }, [groupId]);
 
-  // Flatten individual amounts for the existing calculation utility
+  // Flatten individual amounts for the existing calculation utility.
+  // An untouched (empty) amount counts as 0, exactly like the old "0" default.
   const calculationExpenses = useMemo(
     () =>
-      participants.flatMap((participant, index) =>
+      participants.flatMap((participant) =>
         participant.amounts.map((amount) => ({
           id: amount.id,
-          amount: amount.amount,
-          payer: participant.payer.trim() || `Person ${index + 1}`,
+          amount: amount.amount.trim() === "" ? "0" : amount.amount,
+          payer: getPayerName(participant),
         })),
       ),
     [participants],
@@ -149,6 +181,11 @@ function GroupSplit() {
     [calculationExpenses],
   );
 
+  const clearMessages = () => {
+    setFormError("");
+    setSaveMessage("");
+  };
+
   // Update a person's name
   const updatePayer = (participantId, value) => {
     setParticipants((current) =>
@@ -159,8 +196,7 @@ function GroupSplit() {
       ),
     );
 
-    setFormError("");
-    setSaveMessage("");
+    clearMessages();
   };
 
   // Update an individual amount
@@ -180,16 +216,17 @@ function GroupSplit() {
       ),
     );
 
-    setFormError("");
-    setSaveMessage("");
+    clearMessages();
   };
 
-  // Add another person
+  // New people go to the top, with a stable default name ("Person N") that
+  // does not shift when the list changes.
   const addParticipant = () => {
-    setParticipants((current) => [
-      ...current,
-      createParticipant(""),
-    ]);
+    personSequence.current += 1;
+    const participant = createParticipant(`Person ${personSequence.current}`);
+    pendingFocus.current = participant.id;
+
+    setParticipants((current) => [participant, ...current]);
   };
 
   // Remove a person
@@ -202,25 +239,26 @@ function GroupSplit() {
           ),
     );
 
-    setFormError("");
-    setSaveMessage("");
+    clearMessages();
   };
 
-  // Add another amount for a particular person
+  // New amounts go to the start of that person's list
   const addAmount = (participantId) => {
+    const amount = createAmount();
+    pendingFocus.current = amount.id;
+
     setParticipants((current) =>
       current.map((participant) =>
         participant.id === participantId
           ? {
               ...participant,
-              amounts: [...participant.amounts, createAmount()],
+              amounts: [amount, ...participant.amounts],
             }
           : participant,
       ),
     );
 
-    setFormError("");
-    setSaveMessage("");
+    clearMessages();
   };
 
   // Remove an individual amount
@@ -241,24 +279,24 @@ function GroupSplit() {
       ),
     );
 
-    setFormError("");
-    setSaveMessage("");
+    clearMessages();
   };
 
   // Reset calculator
   const resetCalculator = () => {
-    setGroupName("Group 1");
-    setGroupDescription("Sunday Dayout");
-    setParticipants([createParticipant("")]);
-    setFormError("");
-    setSaveMessage("");
+    personSequence.current = 1;
+    pendingFocus.current = null;
+    setGroupName("");
+    setGroupDescription("");
+    setParticipants([createParticipant("Person 1")]);
+    clearMessages();
   };
 
   // Save group
   const handleSaveGroup = async () => {
     if (!user) return;
 
-    if (!calculation.isReady || !groupName.trim()) {
+    if (!calculation.isReady) {
       setFormError(
         "Add valid expenses from at least two people before saving.",
       );
@@ -268,9 +306,8 @@ function GroupSplit() {
     // Aggregate all amounts belonging to the same person
     const aggregatedExpenses = new Map();
 
-    participants.forEach((participant, index) => {
-      const payer =
-        participant.payer.trim() || `Person ${index + 1}`;
+    participants.forEach((participant) => {
+      const payer = getPayerName(participant);
 
       const key = payer.toLowerCase();
 
@@ -309,8 +346,9 @@ function GroupSplit() {
         credentials: "include",
 
         body: JSON.stringify({
-          name: groupName.trim(),
-            description: groupDescription.trim(),
+          name: groupName.trim() || DEFAULT_GROUP_NAME,
+          description:
+            groupDescription.trim() || DEFAULT_GROUP_DESCRIPTION,
 
           members: memberNames.map((name) => ({ name })),
 
@@ -341,67 +379,214 @@ function GroupSplit() {
     }
   };
 
+  const peopleLabel = `${participants.length} ${
+    participants.length === 1 ? "person" : "people"
+  }`;
+  const paymentCount = calculation.isReady
+    ? calculation.settlements.length
+    : 0;
+  const summarySubtitle = !calculation.isReady
+    ? peopleLabel
+    : paymentCount === 0
+      ? `${peopleLabel}, settled up`
+      : `${peopleLabel}, ${paymentCount} ${
+          paymentCount === 1 ? "payment" : "payments"
+        }`;
+
+  const emptyMessage =
+    calculation.invalidExpenseIds.length > 0
+      ? "Complete or remove invalid expense rows to see the summary."
+      : !calculation.hasEnoughParticipants
+        ? "Add valid expenses from at least two people to calculate balances."
+        : "Add an expense to see the summary.";
+
   return (
     <main className="group-split-page">
       <header className="group-split-header">
-        <div>
+        <div className="group-split-header__text">
           <h1>Split shared expenses simply.</h1>
           <p>
-            Add what was spent and who paid. Cashplit calculates
-            the equal share and the fewest payments needed to
-            settle up.
+            Add what was spent and who paid. Cashplit calculates the equal
+            share and the fewest payments needed to settle up.
           </p>
         </div>
 
-        <button
-          className="outline-button"
-          type="button"
-          onClick={resetCalculator}
-        >
-          <RestartAltRounded />
-          Reset
-        </button>
+        <span className="group-split-header__reset">
+          <Button variant="outline" onClick={resetCalculator}>
+            <RestartAltRounded />
+            Reset
+          </Button>
+        </span>
       </header>
 
-      <div className="group-split-content">
-        <div className="group-split-input-column">
-          <section className="group-card group-card--inputs">
-            <div className="group-card__heading">
-              <div className="section-icon">
-                <GroupsRounded />
+      <div className="group-split-layout">
+        {/* Summary first: top on mobile, left on laptop */}
+        <div className="group-split-column group-split-column--summary">
+          <section
+            className="group-card group-summary"
+            aria-labelledby="group-summary-title"
+          >
+            <div className="group-card__header">
+              <div className="group-card__heading">
+                <span className="group-card__icon" aria-hidden="true">
+                  <PaymentsRounded />
+                </span>
+                <div className="group-card__text">
+                  <h2 className="group-card__title" id="group-summary-title">
+                    Group summary
+                  </h2>
+                  <p className="group-card__subtitle">{summarySubtitle}</p>
+                </div>
               </div>
-
-              <div>
-                <h2>
-                  Participants and expenses{" "}
-                  <span className="participant-count">
-                    ({participants.length}{" "}
-                    {participants.length === 1 ? "person" : "people"})
-                  </span>
-                </h2>
-              </div>
-
-              <div className="participant-section-total">
-                <span>Total expenses</span>
-                <strong>{formatCurrency(calculation.totalPaise)}</strong>
-              </div>
+              <button
+                className="group-action"
+                type="button"
+                onClick={resetCalculator}
+                aria-label="Reset GroupSplit"
+                title="Reset GroupSplit"
+              >
+                <RestartAltRounded />
+              </button>
             </div>
 
-            <div className="expense-list">
-              <div className="expense-list__heading">
-                <span>Add person name and their expenses</span>
+            <div className="group-summary__fields">
+              <label className="sr-only" htmlFor="group-name">
+                Group name
+              </label>
+              <input
+                id="group-name"
+                className="group-summary__input"
+                type="text"
+                value={groupName}
+                placeholder={DEFAULT_GROUP_NAME}
+                maxLength={GROUP_NAME_MAX_LENGTH}
+                autoComplete="off"
+                onChange={(event) => setGroupName(event.target.value)}
+              />
 
-                <button
-                  className="outline-button"
-                  type="button"
-                  onClick={addParticipant}
-                >
-                  <AddRounded />
-                  Add person
-                </button>
+              <label className="sr-only" htmlFor="group-description">
+                Description
+              </label>
+              <textarea
+                id="group-description"
+                className="group-summary__input group-summary__input--textarea"
+                value={groupDescription}
+                placeholder={DEFAULT_GROUP_DESCRIPTION}
+                maxLength={GROUP_DESCRIPTION_MAX_LENGTH}
+                rows={2}
+                onChange={(event) => setGroupDescription(event.target.value)}
+              />
+            </div>
+
+            <div className="group-summary__total">
+              <span>Total expenses</span>
+              <strong>{formatCurrency(calculation.totalPaise)}</strong>
+            </div>
+
+            {!calculation.isReady ? (
+              <p className="group-summary__status" role="status">
+                {emptyMessage}
+              </p>
+            ) : (
+              <div className="group-results-list">
+                <p className="group-results-label">Suggested settlements</p>
+
+                {calculation.settlements.length === 0 ? (
+                  <p className="group-summary__status">
+                    Everyone is settled up.
+                  </p>
+                ) : (
+                  calculation.settlements.map((settlement) => {
+                    const label = `${settlement.from} to ${settlement.to}`;
+
+                    return (
+                      <div
+                        className="group-results-row"
+                        key={`${settlement.from}-${settlement.to}`}
+                      >
+                        <span className="group-results-row__name" title={label}>
+                          {label}
+                        </span>
+                        <strong>{formatCurrency(settlement.amountPaise)}</strong>
+                      </div>
+                    );
+                  })
+                )}
+
               </div>
+            )}
 
-              {participants.map((participant, index) => {
+            <div className="group-summary__footer">
+              {user ? (
+                <button
+                  className="group-button group-button--light"
+                  type="button"
+                  onClick={handleSaveGroup}
+                  disabled={isSaving}
+                >
+                  <SaveRounded />
+                  {isSaving ? "Saving..." : "Save GroupSplit"}
+                </button>
+              ) : (
+                <p className="group-summary__login">
+                  Want to save this GroupSplit and access it later?{" "}
+                  <Link to="/login">Log in</Link> or{" "}
+                  <Link to="/signup">create an account</Link>.
+                </p>
+              )}
+              {formError && (
+                <p
+                  className="group-summary__banner group-summary__banner--error"
+                  role="alert"
+                >
+                  {formError}
+                </p>
+              )}
+              {saveMessage && (
+                <p
+                  className="group-summary__banner group-summary__banner--success"
+                  role="status"
+                >
+                  {saveMessage}
+                </p>
+              )}
+            </div>
+          </section>
+        </div>
+
+        <div className="group-split-column">
+          <section
+            className="group-card group-expenses"
+            aria-labelledby="group-expenses-title"
+          >
+            <div className="group-card__header">
+              <div className="group-card__heading">
+                <span className="group-card__icon" aria-hidden="true">
+                  <ReceiptLongRounded />
+                </span>
+                <div className="group-card__text">
+                  <h2 className="group-card__title" id="group-expenses-title">
+                    Expenses
+                  </h2>
+                  <p className="group-card__subtitle">
+                    {peopleLabel}, who paid what
+                  </p>
+                </div>
+              </div>
+              <button
+                className="group-action"
+                type="button"
+                onClick={addParticipant}
+                aria-label="Add person"
+                title="Add person"
+              >
+                <AddRounded />
+              </button>
+            </div>
+
+            <div className="group-people" ref={listRef}>
+              {participants.map((participant) => {
+                const payerName = getPayerName(participant);
                 const participantTotal = participant.amounts.reduce(
                   (total, amount) => {
                     const paise = parseAmountToPaise(amount.amount);
@@ -412,290 +597,180 @@ function GroupSplit() {
                 );
 
                 return (
-                  <div
-                    className="group-participant"
-                    key={participant.id}
-                  >
-                    <div className="group-participant__header">
-                      <span className="participant-avatar" aria-hidden="true">
-                        {participant.payer.trim().charAt(0).toUpperCase() || "P"}
-                      </span>
-
-                      <label className="group-field group-participant__payer">
-                        <span>Paid by</span>
-
-                        <div className="participant-name-control">
-                          <input
-                            value={participant.payer}
-                            onChange={(event) =>
-                              updatePayer(participant.id, event.target.value)
-                            }
-                            placeholder={`Person ${index + 1}`}
-                            aria-label={`Person ${index + 1} name`}
-                          />
-
-                          {participants.length > 1 && (
-                            <button
-                              className="group-icon-button participant-remove"
-                              type="button"
-                              onClick={() =>
-                                removeParticipant(participant.id)
-                              }
-                              aria-label={`Remove person ${index + 1}`}
-                            >
-                              ×
-                            </button>
-                          )}
-                        </div>
+                  <div className="group-person" key={participant.id}>
+                    <div className="group-person__header">
+                      <label className="group-field group-person__name">
+                        <span className="sr-only">Paid by</span>
+                        <input
+                          className="group-field__input"
+                          type="text"
+                          value={participant.payer}
+                          placeholder={participant.defaultName}
+                          title={payerName}
+                          autoComplete="off"
+                          data-focus-id={participant.id}
+                          onChange={(event) =>
+                            updatePayer(participant.id, event.target.value)
+                          }
+                        />
                       </label>
 
-                      <div className="participant-header-total">
-                        <span>Total</span>
-                        <strong>{formatCurrency(participantTotal)}</strong>
-                      </div>
+                      <strong
+                        className="group-person__total"
+                        title="Total paid by this person"
+                      >
+                        {formatCurrency(participantTotal)}
+                      </strong>
+
+                      <button
+                        className="group-action"
+                        type="button"
+                        onClick={() => addAmount(participant.id)}
+                        aria-label={`Add expense for ${payerName}`}
+                        title="Add expense"
+                      >
+                        <AddRounded />
+                      </button>
+
+                      <button
+                        className="group-icon-button"
+                        type="button"
+                        onClick={() => removeParticipant(participant.id)}
+                        disabled={participants.length === 1}
+                        aria-label={`Remove ${payerName}`}
+                      >
+                        <DeleteOutlineRounded />
+                      </button>
                     </div>
-                    <div className="participant-amounts">
-                      <div className="participant-amounts__items">
-                        {participant.amounts.map((amount, amountIndex) => {
-                          const parsedAmount = parseAmountToPaise(amount.amount);
 
-                          const invalidAmount =
-                            amount.amount.trim() !== "" &&
-                            parsedAmount !== 0 &&
-                            (parsedAmount === null || parsedAmount <= 0);
+                    <div className="group-amounts">
+                      {participant.amounts.map((amount, amountIndex) => {
+                        const parsedAmount = parseAmountToPaise(amount.amount);
 
-                          return (
-                            <div className="participant-amount-row" key={amount.id}>
-                              <label className="group-field participant-amount-field">
-                                <span className="sr-only">
-                                  Expense {amountIndex + 1} amount for{" "}
-                                  {participant.payer || `person ${index + 1}`}
-                                </span>
+                        const invalidAmount =
+                          amount.amount.trim() !== "" &&
+                          parsedAmount !== 0 &&
+                          (parsedAmount === null || parsedAmount <= 0);
+                        const errorId = `amount-error-${amount.id}`;
 
-                                <div className="currency-input">
-                                  <span>Rs.</span>
-                                  <input
-                                    className={
-                                      amount.amount.trim() === "0"
-                                        ? "is-default-amount"
-                                        : ""
-                                    }
-                                    value={amount.amount}
-                                    onFocus={(event) => {
-                                      if (event.target.value === "0") {
-                                        event.target.select();
-                                      }
-                                    }}
-                                    onClick={(event) => {
-                                      if (event.target.value === "0") {
-                                        event.target.select();
-                                      }
-                                    }}
-                                    onChange={(event) =>
-                                      updateAmount(
-                                        participant.id,
-                                        amount.id,
-                                        event.target.value,
-                                      )
-                                    }
-                                    inputMode="decimal"
-                                    placeholder="Amount"
-                                    aria-label={`Expense ${amountIndex + 1} amount for person ${index + 1}`}
-                                    aria-invalid={invalidAmount}
-                                  />
+                        return (
+                          <div className="group-amount" key={amount.id}>
+                            <label
+                              className={`group-field group-field--amount${invalidAmount ? " is-invalid" : ""}`}
+                            >
+                              <span className="sr-only">
+                                Expense {amountIndex + 1} amount for {payerName}
+                              </span>
+                              <span
+                                className="group-field__prefix"
+                                aria-hidden="true"
+                              >
+                                Rs.
+                              </span>
+                              <input
+                                className="group-field__input"
+                                type="text"
+                                inputMode="decimal"
+                                value={amount.amount}
+                                placeholder="0.00"
+                                autoComplete="off"
+                                data-focus-id={amount.id}
+                                aria-invalid={invalidAmount}
+                                aria-describedby={
+                                  invalidAmount ? errorId : undefined
+                                }
+                                onChange={(event) =>
+                                  updateAmount(
+                                    participant.id,
+                                    amount.id,
+                                    event.target.value,
+                                  )
+                                }
+                              />
+                              <button
+                                className="group-icon-button"
+                                type="button"
+                                onClick={() =>
+                                  removeAmount(participant.id, amount.id)
+                                }
+                                disabled={participant.amounts.length === 1}
+                                aria-label={`Remove expense ${amountIndex + 1} for ${payerName}`}
+                              >
+                                <DeleteOutlineRounded />
+                              </button>
+                            </label>
 
-                                  {participant.amounts.length > 1 && (
-                                    <button
-                                      className="group-icon-button participant-amount-remove"
-                                      type="button"
-                                      onClick={() =>
-                                        removeAmount(participant.id, amount.id)
-                                      }
-                                      aria-label={`Remove expense ${amountIndex + 1}`}
-                                    >
-                                      ×
-                                    </button>
-                                  )}
-                                </div>
-                              </label>
-
-                              {invalidAmount && (
-                                <span className="expense-error">
-                                  Enter a valid amount.
-                                </span>
-                              )}
-                            </div>
-                          );
-                        })}
-
-                        <button
-                          className="participant-add-expense"
-                          type="button"
-                          onClick={() => addAmount(participant.id)}
-                          aria-label="Add another amount"
-                          title="Add another amount"
-                        >
-                          <AddRounded />
-                        </button>
-                      </div>
+                            {invalidAmount && (
+                              <p
+                                className="group-field-error"
+                                id={errorId}
+                                role="alert"
+                              >
+                                Enter a valid amount.
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 );
               })}
             </div>
 
-            <p className="group-input-hint">
+            <p className="group-hint">
               Each unique person is treated as one participant in the split.
             </p>
           </section>
-        </div>
 
-        {/* Calculation results */}
-        <section className="group-results-card">
-          <div className="group-results-details">
-            <label className="group-field results-edit-field">
-              <span>Group name</span>
-              <div className="results-edit-control">
-                <input
-                  value={groupName}
-                  onChange={(event) =>
-                    setGroupName(event.target.value)
-                  }
-                  maxLength={80}
-                />
-                <EditRounded aria-hidden="true" />
+          <section
+            className="group-card group-summary group-balances"
+            aria-labelledby="group-balances-title"
+          >
+            <div className="group-card__header">
+              <div className="group-card__heading">
+                <span className="group-card__icon" aria-hidden="true">
+                  <AccountBalanceWalletRounded />
+                </span>
+                <div className="group-card__text">
+                  <h2 className="group-card__title" id="group-balances-title">
+                    Balances
+                  </h2>
+                  <p className="group-card__subtitle">Paid vs fair share</p>
+                </div>
               </div>
-            </label>
-
-            <label className="group-field results-edit-field">
-              <span>Description</span>
-              <div className="results-edit-control results-edit-control--textarea">
-                <textarea
-                  value={groupDescription}
-                  onChange={(event) =>
-                    setGroupDescription(event.target.value)
-                  }
-                  maxLength={240}
-                  rows={2}
-                />
-                <EditRounded aria-hidden="true" />
-              </div>
-            </label>
-          </div>
-
-          <div className="results-card__header">
-            <div>
-              <h2>{groupName.trim() || "Group 1"}</h2>
             </div>
 
-            <strong className="results-total">
-              {formatCurrency(calculation.totalPaise)}
-            </strong>
-          </div>
-
-          {!calculation.isReady ? (
-            <p className="results-empty">
-              {calculation.invalidExpenseIds.length > 0
-                ? "Complete or remove invalid expense rows to see the summary."
-                : !calculation.hasEnoughParticipants
-                  ? "Add valid expenses from at least two people to calculate balances."
-                  : "Add an expense to see the summary."}
-            </p>
-          ) : (
-            <>
-              <div className="balance-table">
-                <div className="balance-table__head">
-                  <span>Participant</span>
-                  <span>Paid / fair share</span>
-                  <span>Balance</span>
-                </div>
-
+            {!calculation.isReady ? (
+              <p className="group-summary__status" role="status">
+                Add valid expenses from at least two people to see balances.
+              </p>
+            ) : (
+              <div className="group-results-list">
                 {calculation.balances.map((balance) => (
-                  <div
-                    className="balance-table__row"
-                    key={balance.name}
-                  >
-                    <strong>{balance.name}</strong>
-
-                    <span>
-                      {formatCurrency(balance.totalPaid)} /{" "}
-                      {formatCurrency(balance.fairSharePaise)}
+                  <div className="group-results-row" key={balance.name}>
+                    <span className="group-results-row__text">
+                      <span
+                        className="group-results-row__name"
+                        title={balance.name}
+                      >
+                        {balance.name}
+                      </span>
+                      <small>
+                        Paid {formatCurrency(balance.totalPaid)}, share{" "}
+                        {formatCurrency(balance.fairSharePaise)}
+                      </small>
                     </span>
-
-                    <span
-                      className={
-                        balance.netBalance >= 0
-                          ? "is-positive"
-                          : "is-negative"
-                      }
-                    >
+                    <strong>
                       {balance.netBalance >= 0 ? "+" : "-"}
-                      {formatCurrency(
-                        Math.abs(balance.netBalance),
-                      )}
-                    </span>
+                      {formatCurrency(Math.abs(balance.netBalance))}
+                    </strong>
                   </div>
                 ))}
               </div>
-
-              <div className="settlement-summary">
-                <h3>Suggested settlements</h3>
-
-                {calculation.settlements.length === 0 ? (
-                  <p>Everyone is settled up.</p>
-                ) : (
-                  calculation.settlements.map((settlement) => (
-                    <div
-                      className="settlement-row"
-                      key={`${settlement.from}-${settlement.to}`}
-                    >
-                      <span>
-                        <strong>{settlement.from}</strong> pays{" "}
-                        <strong>{settlement.to}</strong>
-                      </span>
-
-                      <strong>
-                        {formatCurrency(settlement.amountPaise)}
-                      </strong>
-                    </div>
-                  ))
-                )}
-              </div>
-            </>
-          )}
-        </section>
-
-        {!user ? (
-          <p className="group-login-prompt">
-            Want to save this GroupSplit and access it later?{" "}
-            <Link to="/login">Log in</Link> or{" "}
-            <Link to="/signup">create an account</Link>.
-          </p>
-        ) : (
-          <div className="group-save-area">
-            <Button
-              onClick={handleSaveGroup}
-              disabled={isSaving}
-            >
-              <SaveRounded />
-              {isSaving ? "Saving..." : "Save GroupSplit"}
-            </Button>
-
-            <span>Save this group to your dashboard.</span>
-          </div>
-        )}
-
-        {formError && (
-          <p className="form-message form-message--error">
-            {formError}
-          </p>
-        )}
-
-        {saveMessage && (
-          <p className="form-message form-message--success">
-            {saveMessage}
-          </p>
-        )}
+            )}
+          </section>
+        </div>
       </div>
     </main>
   );
