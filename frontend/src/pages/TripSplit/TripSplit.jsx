@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import AddRounded from "@mui/icons-material/AddRounded";
+import ArrowBackRounded from "@mui/icons-material/ArrowBackRounded";
+import ArrowForwardRounded from "@mui/icons-material/ArrowForwardRounded";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import ContentCopyRounded from "@mui/icons-material/ContentCopyRounded";
 import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
+import GroupRounded from "@mui/icons-material/GroupRounded";
+import KeyRounded from "@mui/icons-material/KeyRounded";
+import LinkRounded from "@mui/icons-material/LinkRounded";
+import ReceiptLongRounded from "@mui/icons-material/ReceiptLongRounded";
 import SettingsRounded from "@mui/icons-material/SettingsRounded";
-import ArrowBackRounded from "@mui/icons-material/ArrowBackRounded";
-import ArrowForwardRounded from "@mui/icons-material/ArrowForwardRounded";
 import API_BASE_URL from "../../config/api";
 import useAuth from "../../hooks/useAuth";
 import "./TripSplit.css";
@@ -21,11 +25,16 @@ const request = async (path, options = {}) => {
   if (!response.ok) throw new Error(data.message || "Something went wrong");
   return data;
 };
-const money = (paise = 0) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(
-    paise / 100,
-  );
-const date = (value) =>
+
+const money = (paise = 0, showDecimals = true) => {
+  const formatted = new Intl.NumberFormat("en-IN", {
+    minimumFractionDigits: showDecimals ? 2 : 0,
+    maximumFractionDigits: showDecimals ? 2 : 0,
+  }).format(paise / 100);
+  return `Rs. ${formatted}`;
+};
+
+const formatDate = (value) =>
   value
     ? new Date(value).toLocaleDateString("en-IN", {
         day: "numeric",
@@ -34,6 +43,112 @@ const date = (value) =>
       })
     : "—";
 
+const getRawId = (value) => {
+  if (!value) return "";
+  if (typeof value === "string") return value;
+  return String(value._id || value.id || value);
+};
+
+const resolveMemberId = (paidBy, members = []) => {
+  const raw = getRawId(paidBy);
+  if (!raw) return "";
+  const byMemberId = members.find((m) => String(m._id) === raw);
+  if (byMemberId) return String(byMemberId._id);
+  const byUserId = members.find(
+    (m) => getRawId(m.user) === raw || String(m.userId || "") === raw
+  );
+  return byUserId ? String(byUserId._id) : raw;
+};
+
+/**
+ * Computes fair-share balances dynamically across all current trip members.
+ * - New members who join later automatically share existing expenses unless explicitly excluded.
+ * - Removed members are excluded from future splits and their shares redistribute across remaining members.
+ */
+const computeDynamicBalances = (members = [], expenses = []) => {
+  const activeIds = members.map((m) => String(m._id));
+  const activeSet = new Set(activeIds);
+  const memberNameMap = Object.fromEntries(
+    members.map((m) => [String(m._id), m.name])
+  );
+
+  const paidMap = Object.fromEntries(activeIds.map((id) => [id, 0]));
+  const owedMap = Object.fromEntries(activeIds.map((id) => [id, 0]));
+
+  for (const exp of expenses) {
+    const amount = Number(exp.amountPaise || 0);
+    if (amount <= 0 || activeIds.length === 0) continue;
+
+    const payerMemberId = resolveMemberId(exp.paidBy, members);
+    if (activeSet.has(payerMemberId)) {
+      paidMap[payerMemberId] += amount;
+    }
+
+    const excludedSet = new Set(
+      (exp.excludedMembers || exp.excluded || []).map((id) =>
+        resolveMemberId(id, members)
+      )
+    );
+    const eligibleIds = activeIds.filter((id) => !excludedSet.has(id));
+    const splitPool = eligibleIds.length > 0 ? eligibleIds : activeIds;
+
+    const baseShare = Math.floor(amount / splitPool.length);
+    let remainder = amount - baseShare * splitPool.length;
+
+    splitPool.forEach((id) => {
+      const extra = remainder > 0 ? 1 : 0;
+      if (remainder > 0) remainder -= 1;
+      owedMap[id] += baseShare + extra;
+    });
+  }
+
+  const balances = {};
+  const debtors = [];
+  const creditors = [];
+
+  for (const id of activeIds) {
+    const netBalance = paidMap[id] - owedMap[id];
+    balances[id] = {
+      paidPaise: paidMap[id],
+      owedPaise: owedMap[id],
+      netBalance,
+    };
+
+    if (netBalance < 0) {
+      debtors.push({ id, name: memberNameMap[id], amount: -netBalance });
+    } else if (netBalance > 0) {
+      creditors.push({ id, name: memberNameMap[id], amount: netBalance });
+    }
+  }
+
+  debtors.sort((a, b) => b.amount - a.amount);
+  creditors.sort((a, b) => b.amount - a.amount);
+
+  const suggestedSettlements = [];
+  let i = 0;
+  let j = 0;
+
+  while (i < debtors.length && j < creditors.length) {
+    const settleAmount = Math.min(debtors[i].amount, creditors[j].amount);
+    if (settleAmount > 0) {
+      suggestedSettlements.push({
+        from: debtors[i].id,
+        fromName: debtors[i].name,
+        to: creditors[j].id,
+        toName: creditors[j].name,
+        amountPaise: settleAmount,
+      });
+    }
+    debtors[i].amount -= settleAmount;
+    creditors[j].amount -= settleAmount;
+
+    if (debtors[i].amount === 0) i += 1;
+    if (creditors[j].amount === 0) j += 1;
+  }
+
+  return { balances, suggestedSettlements };
+};
+
 export function TripJoin() {
   const { token } = useParams();
   const { user, isLoading } = useAuth();
@@ -41,11 +156,13 @@ export function TripJoin() {
   const [trip, setTrip] = useState(null);
   const [error, setError] = useState("");
   const [joining, setJoining] = useState(false);
+
   useEffect(() => {
     request(`/api/trips/invite/${token}`)
       .then((data) => setTrip(data.trip))
       .catch((err) => setError(err.message));
   }, [token]);
+
   const join = async () => {
     try {
       setJoining(true);
@@ -60,36 +177,47 @@ export function TripJoin() {
       setJoining(false);
     }
   };
-  if (isLoading || (!trip && !error))
+
+  if (isLoading || (!trip && !error)) {
     return (
       <main className="trip-page">
-        <p>Loading invitation…</p>
+        <p className="trip-status-text">Loading invitation…</p>
       </main>
     );
-  if (error)
+  }
+
+  if (error) {
     return (
       <main className="trip-page">
-        <section className="trip-card">
+        <section className="trip-card trip-join-card-box">
           <h1>Invitation unavailable</h1>
-          <p className="trip-error">{error}</p>
+          <p className="trip-error" role="alert">
+            {error}
+          </p>
         </section>
       </main>
     );
+  }
+
   return (
     <main className="trip-page trip-join">
-      <section className="trip-card">
-        <p className="trip-eyebrow">TripSplit invitation</p>
+      <section className="trip-card trip-join-card-box">
+        <span className="trip-micro-tag">TripSplit Invitation</span>
         <h1>Join {trip.name}</h1>
-        <p>
-          {trip.memberCount} members · created {date(trip.startDate)}
+        <p className="trip-subtitle">
+          {trip.memberCount} members · Created {formatDate(trip.startDate)}
         </p>
         {user ? (
-          <button className="trip-primary" onClick={join} disabled={joining}>
+          <button
+            className="trip-btn trip-btn-primary"
+            onClick={join}
+            disabled={joining}
+          >
             {joining ? "Joining…" : "Join shared expenses"}
           </button>
         ) : (
           <Link
-            className="trip-primary"
+            className="trip-btn trip-btn-primary"
             to={`/login?next=${encodeURIComponent(`/trips/join/${token}`)}`}
           >
             Log in to join
@@ -105,18 +233,19 @@ function TripSplit() {
   const { tripId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+
   const [trips, setTrips] = useState([]);
   const [trip, setTrip] = useState(null);
   const [expenses, setExpenses] = useState([]);
-  const [balances, setBalances] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [joinCode, setJoinCode] = useState("");
   const [invite, setInvite] = useState(location.state?.invite || null);
   const [settingsOpen, setSettingsOpen] = useState(
-    new URLSearchParams(location.search).get("settings") === "1",
+    new URLSearchParams(location.search).get("settings") === "1"
   );
+
   const [createForm, setCreateForm] = useState({ name: "", description: "" });
   const [settings, setSettings] = useState({
     name: "",
@@ -126,11 +255,12 @@ function TripSplit() {
   });
   const [expenseForm, setExpenseForm] = useState({
     description: "",
-    amount: "0",
+    amount: "",
     category: "",
     expenseDate: new Date().toISOString().slice(0, 10),
     participants: [],
   });
+
   const load = async () => {
     try {
       setError("");
@@ -138,32 +268,38 @@ function TripSplit() {
         setTrips((await request("/api/trips")).trips);
         return;
       }
-      const [tripData, expenseData, balanceData] = await Promise.all([
+      const [tripData, expenseData] = await Promise.all([
         request(`/api/trips/${tripId}`),
         request(`/api/groups/${tripId}/expenses`),
-        request(`/api/balances/${tripId}`),
       ]);
       setTrip(tripData.trip);
       setExpenses(expenseData.expenses);
-      setBalances(balanceData);
-      if (tripData.trip.role === "admin") {
-        try {
-          setInvite(await request(`/api/trips/${tripId}/invitation`));
-        } catch (inviteError) {
+
+      try {
+        const inviteData = await request(`/api/trips/${tripId}/invitation`);
+        setInvite(inviteData);
+      } catch {
+        if (tripData.trip.joinCode || tripData.trip.invitationUrl) {
+          setInvite({
+            joinCode: tripData.trip.joinCode,
+            invitationUrl:
+              tripData.trip.invitationUrl ||
+              (tripData.trip.invitationToken
+                ? `${window.location.origin}/trips/join/${tripData.trip.invitationToken}`
+                : ""),
+          });
+        } else {
           setInvite(null);
-          if (inviteError.message !== "Invitation details are unavailable. Generate a new invitation once to enable sharing.") {
-            setError(inviteError.message);
-          }
         }
-      } else {
-        setInvite(null);
       }
+
       setSettings({
         name: tripData.trip.name,
         description: tripData.trip.description || "",
         startDate: tripData.trip.startDate?.slice(0, 10) || "",
         endDate: tripData.trip.endDate?.slice(0, 10) || "",
       });
+
       setExpenseForm((current) => ({
         ...current,
         participants: tripData.trip.members.map((member) => member._id),
@@ -172,12 +308,18 @@ function TripSplit() {
       setError(err.message);
     }
   };
+
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (user) void load();
-    // The loader intentionally refreshes only when the route or signed-in user changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tripId, user]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(""), 3000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
   const create = async (event) => {
     event.preventDefault();
     if (!user) {
@@ -201,6 +343,7 @@ function TripSplit() {
       setError(err.message);
     }
   };
+
   const joinByCode = async (event) => {
     event.preventDefault();
     if (!user) {
@@ -217,6 +360,7 @@ function TripSplit() {
       setError(err.message);
     }
   };
+
   const saveSettings = async (event) => {
     event.preventDefault();
     try {
@@ -231,6 +375,7 @@ function TripSplit() {
       setError(err.message);
     }
   };
+
   const deleteTrip = async () => {
     if (!window.confirm("Delete this TripSplit and its access list?")) return;
     try {
@@ -240,8 +385,13 @@ function TripSplit() {
       setError(err.message);
     }
   };
+
   const addExpense = async (event) => {
     event.preventDefault();
+    const excludedMembers = trip.members
+      .filter((m) => !expenseForm.participants.includes(m._id))
+      .map((m) => m._id);
+
     try {
       await request(`/api/groups/${tripId}/expenses`, {
         method: "POST",
@@ -252,12 +402,13 @@ function TripSplit() {
           expenseDate: expenseForm.expenseDate,
           splitMode: "equal",
           participants: expenseForm.participants,
+          excludedMembers,
         }),
       });
       setExpenseForm((form) => ({
         ...form,
         description: "",
-        amount: "0",
+        amount: "",
         category: "",
       }));
       setNotice("Expense added.");
@@ -266,135 +417,243 @@ function TripSplit() {
       setError(err.message);
     }
   };
-  const copy = async (value) => {
-    await navigator.clipboard.writeText(value);
-    setNotice("Copied to clipboard.");
+
+  const deleteExpense = async (expenseId, description) => {
+    if (!window.confirm(`Delete expense "${description}"?`)) return;
+    try {
+      await request(`/api/groups/${tripId}/expenses/${expenseId}`, {
+        method: "DELETE",
+      });
+      setNotice("Expense deleted.");
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
   };
-  if (!user && tripId)
+
+  const copyText = async (value, label) => {
+    if (!value) return;
+    await navigator.clipboard.writeText(value);
+    setNotice(`${label} copied to clipboard.`);
+  };
+
+  if (!user && tripId) {
     return (
       <main className="trip-page">
         <section className="trip-card">
           <h1>Log in to view this TripSplit.</h1>
-          <Link className="trip-primary" to="/login">
+          <Link className="trip-btn trip-btn-primary" to="/login">
             Log in
           </Link>
         </section>
       </main>
     );
-  if (!tripId)
+  }
+
+  /* ==========================================================================
+     1. LANDING VIEW (/tripsplit)
+     ========================================================================== */
+  if (!tripId) {
     return (
       <main className="trip-page">
-        <header className="trip-landing-heading">
-          <h1>Manage complex shared expenses.</h1>
-          <p>
-            Collaborate with registered members, track shared spending, and
-            settle clearly.
-          </p>
+        <header className="trip-page-header">
+          <div>
+            <h1>TripSplit</h1>
+            <p className="trip-intro">
+              Collaborate with registered members, track shared spending, and
+              settle clearly.
+            </p>
+          </div>
         </header>
+
+        {error && (
+          <div className="trip-banner-error" role="alert">
+            {error}
+          </div>
+        )}
+
         <div className="trip-setup-grid">
-          <section className="trip-create-card">
-            <div className="trip-section-title">
-              <h2>Create new TripSplit</h2>
-              <AddRounded />
+          <section className="trip-featured-card trip-join-panel">
+            <div className="trip-featured-circle" aria-hidden="true" />
+            <div className="trip-card-header">
+              <div className="trip-card-header-left">
+                <div className="trip-icon-tile trip-icon-tile-light">
+                  <KeyRounded />
+                </div>
+                <div className="trip-card-titles">
+                  <h2>Join TripSplit</h2>
+                  <p>Enter a 16-character code from an admin</p>
+                </div>
+              </div>
             </div>
-            <form className="trip-form" onSubmit={create} noValidate={!user}>
-              <label>
-                TripSplit name
-                <input
-                  required
-                  value={createForm.name}
-                  onChange={(event) =>
-                    setCreateForm({ ...createForm, name: event.target.value })
-                  }
-                  placeholder="e.g. Flat expenses"
-                />
-              </label>
-              <label>
-                Description <span>(optional)</span>
-                <textarea
-                  value={createForm.description}
-                  onChange={(event) =>
-                    setCreateForm({
-                      ...createForm,
-                      description: event.target.value,
-                    })
-                  }
-                  placeholder="What are you sharing?"
-                />
-              </label>
-              <button className="trip-primary">Create TripSplit</button>
+
+            <form
+              className="trip-form trip-join-form"
+              onSubmit={joinByCode}
+              noValidate={!user}
+            >
+              <div className="trip-field-group">
+                <label className="trip-label-light" htmlFor="join-code-input">
+                  Joining code
+                </label>
+                <div className="trip-field trip-field-translucent">
+                  <input
+                    id="join-code-input"
+                    value={joinCode}
+                    onChange={(event) => setJoinCode(event.target.value)}
+                    placeholder="Paste 16-character code"
+                    required
+                  />
+                </div>
+              </div>
+              <button className="trip-btn trip-btn-white" type="submit">
+                Join TripSplit
+              </button>
             </form>
           </section>
-          <section className="trip-join-card">
-            <h2>Join an existing TripSplit</h2>
-            <p>Ask an admin for the joining code.</p>
-            <form className="trip-form trip-join-form" onSubmit={joinByCode} noValidate={!user}>
-              <input
-                value={joinCode}
-                onChange={(event) => setJoinCode(event.target.value)}
-                placeholder="16-character joining code"
-                required
-              />
-              <button className="trip-secondary">Join</button>
+
+          <section className="trip-card trip-create-panel">
+            <div className="trip-card-header">
+              <div className="trip-card-header-left">
+                <div className="trip-icon-tile">
+                  <AddRounded />
+                </div>
+                <div className="trip-card-titles">
+                  <h2>Create TripSplit</h2>
+                  <p>Start a new shared expense group</p>
+                </div>
+              </div>
+            </div>
+
+            <form className="trip-form" onSubmit={create} noValidate={!user}>
+              <div className="trip-field-group">
+                <label className="trip-label" htmlFor="create-name-input">
+                  TripSplit name
+                </label>
+                <div className="trip-field">
+                  <input
+                    id="create-name-input"
+                    required
+                    value={createForm.name}
+                    onChange={(event) =>
+                      setCreateForm({ ...createForm, name: event.target.value })
+                    }
+                    placeholder="e.g. Goa Trip or Flat 402"
+                  />
+                </div>
+              </div>
+
+              <div className="trip-field-group">
+                <label className="trip-label" htmlFor="create-desc-input">
+                  Description <span>(optional)</span>
+                </label>
+                <div className="trip-field trip-field-textarea">
+                  <textarea
+                    id="create-desc-input"
+                    rows={2}
+                    value={createForm.description}
+                    onChange={(event) =>
+                      setCreateForm({
+                        ...createForm,
+                        description: event.target.value,
+                      })
+                    }
+                    placeholder="What are you sharing?"
+                  />
+                </div>
+              </div>
+
+              <button className="trip-btn trip-btn-primary" type="submit">
+                Create TripSplit
+              </button>
             </form>
           </section>
         </div>
-        {user && <section className="trip-list-section">
-          <div className="trip-section-title">
-            <h2>Your TripSplits</h2>
-            <span>{trips.length} saved</span>
-          </div>
-          {trips.length ? (
-            <div className="trip-list">
-              {trips.map((item) => (
-                <article className="trip-item" key={item._id}>
-                  <Link to={`/tripsplit/${item._id}`}>
-                    <strong>{item.name}</strong>
-                    <span>
-                      {item.members.length} members ·{" "}
-                      {item.role === "admin" ? "admin" : "member"}
-                    </span>
-                  </Link>
-                  {item.role === "admin" && (
-                    <div className="trip-item-actions">
-                      <Link
-                        to={`/tripsplit/${item._id}?settings=1`}
-                        title="Settings"
-                      >
-                        <SettingsRounded />
-                      </Link>
-                      <button
-                        title="Delete"
-                        onClick={async () => {
-                          if (window.confirm(`Delete ${item.name}?`)) {
-                            try {
-                              await request(`/api/trips/${item._id}`, {
-                                method: "DELETE",
-                              });
-                              load();
-                            } catch (err) {
-                              setError(err.message);
-                            }
-                          }
-                        }}
-                      >
-                        <DeleteOutlineRounded />
-                      </button>
-                    </div>
-                  )}
-                </article>
-              ))}
+
+        {user && (
+          <section className="trip-card">
+            <div className="trip-card-header">
+              <div className="trip-card-header-left">
+                <div className="trip-icon-tile">
+                  <ReceiptLongRounded />
+                </div>
+                <div className="trip-card-titles">
+                  <h2>Your TripSplits</h2>
+                  <p>
+                    {trips.length} {trips.length === 1 ? "group" : "groups"} saved
+                  </p>
+                </div>
+              </div>
             </div>
-          ) : (
-            <p className="trip-empty">
-              No TripSplits yet. Create one below or join with a secure code.
-            </p>
-          )}
-        </section>}
-        {error && <p className="trip-error">{error}</p>}
+
+            {trips.length ? (
+              <div className="trip-history-grid">
+                {trips.map((item) => (
+                  <article
+                    className="trip-inset-row trip-history-item"
+                    key={item._id}
+                  >
+                    <Link
+                      to={`/tripsplit/${item._id}`}
+                      className="trip-history-link"
+                      title={item.name}
+                    >
+                      <strong className="trip-ellipsis">{item.name}</strong>
+                      <span className="trip-subtitle">
+                        {item.members.length} members ·{" "}
+                        <span className="trip-micro-tag">
+                          {item.role === "admin" ? "Admin" : "Member"}
+                        </span>
+                      </span>
+                    </Link>
+
+                    {item.role === "admin" && (
+                      <div className="trip-row-actions">
+                        <Link
+                          to={`/tripsplit/${item._id}?settings=1`}
+                          className="trip-icon-btn"
+                          title="Settings"
+                          aria-label={`Settings for ${item.name}`}
+                        >
+                          <SettingsRounded />
+                        </Link>
+                        <button
+                          type="button"
+                          className="trip-icon-btn trip-icon-btn-danger"
+                          title="Delete"
+                          aria-label={`Delete ${item.name}`}
+                          onClick={async () => {
+                            if (window.confirm(`Delete ${item.name}?`)) {
+                              try {
+                                await request(`/api/trips/${item._id}`, {
+                                  method: "DELETE",
+                                });
+                                load();
+                              } catch (err) {
+                                setError(err.message);
+                              }
+                            }
+                          }}
+                        >
+                          <DeleteOutlineRounded />
+                        </button>
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <p className="trip-empty">
+                No TripSplits yet. Join with a code or create your first group
+                above.
+              </p>
+            )}
+          </section>
+        )}
+
         {loginModalOpen && (
           <div
-            className="trip-auth-overlay"
+            className="trip-modal-backdrop"
             onClick={(event) => {
               if (event.target === event.currentTarget) {
                 setLoginModalOpen(false);
@@ -402,289 +661,662 @@ function TripSplit() {
             }}
           >
             <section
-              className="trip-auth-modal"
+              className="trip-modal trip-auth-modal"
               role="dialog"
               aria-modal="true"
               aria-labelledby="trip-auth-title"
-              aria-describedby="trip-auth-description"
             >
               <button
                 type="button"
-                className="trip-auth-close"
+                className="trip-icon-btn trip-modal-close"
                 aria-label="Close login prompt"
                 onClick={() => setLoginModalOpen(false)}
               >
                 <CloseRounded />
               </button>
-              <h2 id="trip-auth-title">We require user info</h2>
-              <p id="trip-auth-description">Login for free</p>
+              <h2 id="trip-auth-title">Sign in required</h2>
+              <p className="trip-subtitle">
+                Log in for free to create or join a TripSplit.
+              </p>
               <button
                 type="button"
-                className="trip-primary trip-auth-login"
+                className="trip-btn trip-btn-primary"
                 onClick={() => navigate("/login")}
               >
-                Login
+                Log in
               </button>
             </section>
           </div>
         )}
       </main>
     );
-  if (!trip)
+  }
+
+  /* ==========================================================================
+     2. DETAIL VIEW (/tripsplit/:id)
+     ========================================================================== */
+  if (!trip) {
     return (
       <main className="trip-page">
-        <p>{error || "Loading TripSplit…"}</p>
+        <p className="trip-status-text">{error || "Loading TripSplit…"}</p>
       </main>
     );
-  const current = trip.members.find(
-    (member) => String(member.user?._id || member.user) === String(user._id),
-  );
+  }
+
   const isAdmin = trip.role === "admin";
+  const currentUserId = String(user?._id || "");
+  const currentMember = trip.members.find(
+    (member) => getRawId(member.user) === currentUserId
+  );
+  const currentMemberId = String(currentMember?._id || "");
+
+  const canDeleteExpense = (exp) => {
+    if (isAdmin) return true;
+    const rawPayerId = getRawId(exp.paidBy);
+    const payerMemberId = resolveMemberId(exp.paidBy, trip.members);
+    return (
+      (currentMemberId && payerMemberId === currentMemberId) ||
+      (currentUserId && rawPayerId === currentUserId)
+    );
+  };
+
+  const totalExpensePaise = expenses.reduce(
+    (total, item) => total + item.amountPaise,
+    0
+  );
+
+  const dynamicBalances = computeDynamicBalances(trip.members, expenses);
+  const settlements = dynamicBalances.suggestedSettlements;
+
+  const memberSummaries = trip.members.map((member) => {
+    const memberId = String(member._id);
+    const memberExpenses = expenses.filter(
+      (exp) => resolveMemberId(exp.paidBy, trip.members) === memberId
+    );
+    const totalPaidPaise = memberExpenses.reduce(
+      (sum, exp) => sum + exp.amountPaise,
+      0
+    );
+    const balanceEntry = dynamicBalances.balances?.[memberId];
+    const netBalance = balanceEntry ? balanceEntry.netBalance : 0;
+
+    return {
+      member,
+      memberExpenses,
+      totalPaidPaise,
+      netBalance,
+    };
+  });
+
   return (
     <main className="trip-page">
-      <Link className="trip-back" to="/tripsplit">
-        <ArrowBackRounded /> Back
-      </Link>
-      <header className="trip-heading">
-        <div>
-          <h1>{trip.name} <span className="trip-role">{trip.role === "admin" ? "admin" : "member"}</span></h1>
-          <p>
-            {trip.description || "Shared expenses"} · {trip.members.length}{" "}
-            members
-          </p>
-        </div>
-        <div className="trip-total"><span>Total Expense:</span><strong>{money(expenses.reduce((total, item) => total + item.amountPaise, 0))}</strong></div>
-      </header>
-      {isAdmin && invite && (
-        <section className="trip-invite">
-          <strong>Invite Code</strong><code>{invite.joinCode}</code>
-          <button
-            onClick={() => copy(invite.joinCode)}
-            title="Copy joining code"
-          >
-            <ContentCopyRounded />
-          </button>
-          <span className="trip-invite-link" title={invite.invitationUrl}>{invite.invitationUrl}</span>
-          <button onClick={() => copy(invite.invitationUrl)} className="trip-secondary"><ContentCopyRounded /> Copy link</button>
-        </section>
-      )}
-      <div className="trip-grid">
-        <section className="trip-card">
-          <h2>Members</h2>
-          {trip.members.map((member) => (
-            <div className="trip-member" key={member._id}>
-              <span>{member.name?.[0]?.toUpperCase()}</span>
-              <div>
-                <strong>{member.name}</strong>
-                <small>{member.role === "admin" ? "admin" : "member"}</small>
-              </div>
-              {isAdmin && member.role !== "admin" && (
-                <button
-                  className="trip-icon-button"
-                  title="Remove member"
-                  onClick={async () => {
-                    try {
-                      await request(
-                        `/api/trips/${tripId}/members/${member._id}`,
-                        { method: "DELETE" },
-                      );
-                      load();
-                    } catch (err) {
-                      setError(err.message);
-                    }
-                  }}
-                >
-                  <CloseRounded />
-                </button>
-              )}
-            </div>
-          ))}
-        </section>
-        <section className="trip-card">
-          <h2>Add expense</h2>
-          <form className="trip-form" onSubmit={addExpense}>
-            <label>
-              Description
-              <input
-                required
-                value={expenseForm.description}
-                onChange={(event) =>
-                  setExpenseForm({
-                    ...expenseForm,
-                    description: event.target.value,
-                  })
-                }
-              />
-            </label>
-            <label>
-              Amount (₹)
-              <input
-                required
-                type="number"
-                min="0"
-                step="0.01"
-                value={expenseForm.amount}
-                onChange={(event) =>
-                  setExpenseForm({ ...expenseForm, amount: event.target.value })
-                }
-              />
-            </label>
-            <label>Shared by</label>
-            <div className="trip-checks">
-              {trip.members.map((member) => (
-                <label key={member._id}>
-                  <input
-                    type="checkbox"
-                    checked={expenseForm.participants.includes(member._id)}
-                    onChange={(event) =>
-                      setExpenseForm({
-                        ...expenseForm,
-                        participants: event.target.checked
-                          ? [...expenseForm.participants, member._id]
-                          : expenseForm.participants.filter(
-                              (id) => id !== member._id,
-                            ),
-                      })
-                    }
-                  />
-                  {member.name}
-                </label>
-              ))}
-            </div>
-            {/* <small>Paid by you ({current?.name}).</small> */}
-            <button className="trip-primary">
-              <AddRounded /> Add expense
-            </button>
-          </form>
-        </section>
-      </div>
-      <section className="trip-card">
-        <h2>Expense history</h2>
-        {expenses.length ? (
-          expenses.map((item) => (
-            <div className="trip-expense" key={item._id}>
-              <div>
-                <strong>{item.description}</strong>
-                <span>
-                  Paid by {trip.members.find((member) => String(member._id) === String(item.paidBy))?.name || "Unknown member"} · {date(item.expenseDate)} · {item.category || "General"}
+      <div>
+        <Link className="trip-back-link" to="/tripsplit">
+          <ArrowBackRounded /> All TripSplits
+        </Link>
+
+        <header className="trip-detail-header">
+          <div className="trip-detail-title-wrap">
+            <div className="trip-title-row">
+              <div className="trip-title-and-role">
+                <h1 title={trip.name}>{trip.name}</h1>
+                <span className="trip-role-badge">
+                  {isAdmin ? "Admin" : "Member"}
                 </span>
               </div>
-              <strong>{money(item.amountPaise)}</strong>
+
+              <div className="trip-mobile-total">
+                <span className="trip-label">Total Expense</span>
+                <strong className="trip-total-amount">
+                  {money(totalExpensePaise, false)}
+                </strong>
+              </div>
             </div>
-          ))
-        ) : (
-          <p className="trip-empty">No expenses recorded yet.</p>
-        )}
-      </section>
-      <section className="trip-card">
-        <h2>Balances</h2>
-        {balances?.balances ? (
-          Object.entries(balances.balances).map(([id, balance]) => (
-            <div className="trip-expense" key={id}>
-              <span>
-                {trip.members.find((member) => String(member._id) === id)?.name}
-              </span>
-              <strong
-                className={
-                  balance.netBalance >= 0 ? "trip-credit" : "trip-debt"
-                }
-              >
-                {balance.netBalance >= 0 ? "+" : "-"}
-                {money(Math.abs(balance.netBalance))}
-              </strong>
-            </div>
-          ))
-        ) : (
-          <p className="trip-empty">No balances yet.</p>
-        )}
-      </section>
-      <section className="trip-settlement-summary">
-        <h2>Suggested settlements</h2>
-        {balances?.suggestedSettlements?.length ? balances.suggestedSettlements.map((settlement) => (
-          <div className="trip-settlement-row" key={`${settlement.from}-${settlement.to}`}><span><strong>{settlement.fromName}</strong><ArrowForwardRounded /><strong>{settlement.toName}</strong></span><strong>{money(settlement.amountPaise)}</strong></div>
-        )) : <p>Everyone is settled up.</p>}
-      </section>
-      {isAdmin && (
-        <button
-          className="trip-settings-button"
-          onClick={() => setSettingsOpen(true)}
-        >
-          <SettingsRounded /> Trip settings
-        </button>
-      )}
-      {(error || notice) && (
-        <p className={error ? "trip-error" : "trip-notice"}>
-          {error || notice}
-        </p>
-      )}
-      {settingsOpen && (
-        <div className="trip-modal-backdrop">
-          <section className="trip-modal">
-            <div className="trip-section-title">
-              <h2>TripSplit settings</h2>
+            <p className="trip-intro">
+              {trip.description || "Shared expenses"} · {trip.members.length}{" "}
+              {trip.members.length === 1 ? "member" : "members"}
+            </p>
+          </div>
+
+          {isAdmin && (
+            <div className="trip-detail-header-right">
               <button
-                className="trip-icon-button"
-                onClick={() => setSettingsOpen(false)}
+                type="button"
+                className="trip-icon-btn trip-settings-trigger"
+                onClick={() => setSettingsOpen(true)}
+                title="Trip settings"
+                aria-label="Trip settings"
               >
-                <CloseRounded />
+                <SettingsRounded />
               </button>
             </div>
-            <form className="trip-form" onSubmit={saveSettings}>
-              <label>
-                Name
-                <input
-                  required
-                  value={settings.name}
-                  onChange={(event) =>
-                    setSettings({ ...settings, name: event.target.value })
-                  }
-                />
-              </label>
-              <label>
+          )}
+        </header>
+      </div>
+
+      {error && (
+        <div className="trip-banner-error" role="alert">
+          {error}
+        </div>
+      )}
+      {notice && (
+        <div className="trip-banner-notice" role="status">
+          {notice}
+        </div>
+      )}
+
+      <div
+        className={`trip-top-split-grid ${
+          settlements.length > 0 ? "has-settlements" : "no-settlements"
+        }`}
+      >
+        {settlements.length > 0 && (
+          <section className="trip-featured-card trip-settlement-top">
+            <div className="trip-featured-circle" aria-hidden="true" />
+            <div className="trip-card-header">
+              <div className="trip-card-header-left">
+                <div className="trip-card-titles">
+                  <h2>Settlements</h2>
+                  <p>
+                    {settlements.length}{" "}
+                    {settlements.length === 1 ? "transfer" : "transfers"} to
+                    settle all balances
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="trip-settlement-list">
+              {settlements.map((settlement) => (
+                <div
+                  className="trip-settlement-row"
+                  key={`${settlement.from}-${settlement.to}`}
+                >
+                  <span className="trip-settlement-parties">
+                    <strong
+                      className="trip-ellipsis"
+                      title={settlement.fromName}
+                    >
+                      {settlement.fromName}
+                    </strong>
+                    <ArrowForwardRounded />
+                    <strong className="trip-ellipsis" title={settlement.toName}>
+                      {settlement.toName}
+                    </strong>
+                  </span>
+                  <strong className="trip-settlement-amount">
+                    {money(settlement.amountPaise)}
+                  </strong>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <div className="trip-top-right-stack">
+          <section className="trip-card trip-desktop-total-card">
+            <div className="trip-desktop-total-inner">
+              <div className="trip-icon-tile">
+                <ReceiptLongRounded />
+              </div>
+              <div className="trip-desktop-total-text">
+                <span className="trip-label">Total Expense</span>
+                <strong className="trip-total-amount">
+                  {money(totalExpensePaise, false)}
+                </strong>
+              </div>
+            </div>
+          </section>
+
+          {invite && (
+            <section
+              className="trip-card trip-invite-card"
+              aria-label="Invite members"
+            >
+              <div className="trip-card-header">
+                <div className="trip-card-header-left">
+                  <div className="trip-icon-tile">
+                    <KeyRounded />
+                  </div>
+                  <div className="trip-card-titles">
+                    <h2>Invite Members</h2>
+                    <p>Share code or invite link</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="trip-invite-body">
+                {invite.joinCode && (
+                  <div className="trip-invite-code-box">
+                    <span className="trip-label">Invite Code</span>
+                    <code className="trip-code-pill">{invite.joinCode}</code>
+                  </div>
+                )}
+
+                <div className="trip-invite-buttons">
+                  {invite.joinCode && (
+                    <button
+                      type="button"
+                      className="trip-btn trip-btn-secondary"
+                      onClick={() => copyText(invite.joinCode, "Invite code")}
+                    >
+                      <ContentCopyRounded /> Copy code
+                    </button>
+                  )}
+                  {invite.invitationUrl && (
+                    <button
+                      type="button"
+                      className="trip-btn trip-btn-primary"
+                      onClick={() =>
+                        copyText(invite.invitationUrl, "Invite link")
+                      }
+                    >
+                      <LinkRounded /> Copy link
+                    </button>
+                  )}
+                </div>
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
+
+      <div className="trip-workspace-grid">
+        <section className="trip-card trip-add-expense-card">
+          <div className="trip-card-header">
+            <div className="trip-card-header-left">
+              <div className="trip-icon-tile">
+                <AddRounded />
+              </div>
+              <div className="trip-card-titles">
+                <h2>Add expense</h2>
+                <p>Paid by you · split equally</p>
+              </div>
+            </div>
+          </div>
+
+          <form className="trip-form" onSubmit={addExpense}>
+            <div className="trip-field-group">
+              <label className="trip-label" htmlFor="expense-desc">
                 Description
-                <textarea
-                  value={settings.description}
+              </label>
+              <div className="trip-field">
+                <input
+                  id="expense-desc"
+                  required
+                  placeholder="e.g. Dinner, Cab, Hotel"
+                  value={expenseForm.description}
                   onChange={(event) =>
-                    setSettings({
-                      ...settings,
+                    setExpenseForm({
+                      ...expenseForm,
                       description: event.target.value,
                     })
                   }
                 />
+              </div>
+            </div>
+
+            <div className="trip-field-group">
+              <label className="trip-label" htmlFor="expense-amount">
+                Amount
               </label>
-              <div className="trip-date-grid">
-                <label>
-                  Start date
+              <div className="trip-field">
+                <span className="trip-currency-prefix">Rs.</span>
+                <input
+                  id="expense-amount"
+                  required
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  placeholder="0.00"
+                  value={expenseForm.amount}
+                  onChange={(event) =>
+                    setExpenseForm({
+                      ...expenseForm,
+                      amount: event.target.value,
+                    })
+                  }
+                />
+              </div>
+            </div>
+
+            <div className="trip-field-group">
+              <span className="trip-label">
+                Shared by ({expenseForm.participants.length} selected)
+              </span>
+              <div className="trip-checks">
+                {trip.members.map((member) => {
+                  const checked = expenseForm.participants.includes(member._id);
+                  return (
+                    <label
+                      key={member._id}
+                      className={`trip-check-chip ${
+                        checked ? "is-checked" : ""
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(event) =>
+                          setExpenseForm({
+                            ...expenseForm,
+                            participants: event.target.checked
+                              ? [...expenseForm.participants, member._id]
+                              : expenseForm.participants.filter(
+                                  (id) => id !== member._id
+                                ),
+                          })
+                        }
+                      />
+                      <span>{member.name}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+
+            <button className="trip-btn trip-btn-primary" type="submit">
+              <AddRounded /> Add expense
+            </button>
+          </form>
+        </section>
+
+        <section className="trip-card trip-members-card">
+          <div className="trip-card-header">
+            <div className="trip-card-header-left">
+              <div className="trip-icon-tile">
+                <GroupRounded />
+              </div>
+              <div className="trip-card-titles">
+                <h2>Members</h2>
+                <p>
+                  {trip.members.length}{" "}
+                  {trip.members.length === 1 ? "person" : "people"} in group
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="trip-members-scroll">
+            {trip.members.map((member) => (
+              <div className="trip-inset-row trip-member-row" key={member._id}>
+                <span className="trip-avatar" aria-hidden="true">
+                  {member.name?.[0]?.toUpperCase()}
+                </span>
+                <div className="trip-member-info">
+                  <strong className="trip-ellipsis" title={member.name}>
+                    {member.name}
+                  </strong>
+                  <span className="trip-micro-tag">
+                    {member.role === "admin" ? "Admin" : "Member"}
+                  </span>
+                </div>
+                {isAdmin && member.role !== "admin" && (
+                  <button
+                    type="button"
+                    className="trip-icon-btn trip-icon-btn-danger"
+                    title={`Remove ${member.name}`}
+                    aria-label={`Remove ${member.name}`}
+                    onClick={async () => {
+                      try {
+                        await request(
+                          `/api/trips/${tripId}/members/${member._id}`,
+                          { method: "DELETE" }
+                        );
+                        load();
+                      } catch (err) {
+                        setError(err.message);
+                      }
+                    }}
+                  >
+                    <CloseRounded />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <section className="trip-card">
+        <div className="trip-card-header">
+          <div className="trip-card-header-left">
+            <div className="trip-icon-tile">
+              <ReceiptLongRounded />
+            </div>
+            <div className="trip-card-titles">
+              <h2>Expenses &amp; Balances by Member</h2>
+              <p>
+                {expenses.length}{" "}
+                {expenses.length === 1 ? "expense" : "expenses"} recorded
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="trip-person-grid">
+          {memberSummaries.map(
+            ({ member, memberExpenses, totalPaidPaise, netBalance }) => {
+              const isPositive = netBalance >= 0;
+              return (
+                <article className="trip-person-card" key={member._id}>
+                  <div className="trip-person-header">
+                    <div className="trip-person-identity">
+                      <span className="trip-avatar" aria-hidden="true">
+                        {member.name?.[0]?.toUpperCase()}
+                      </span>
+                      <div className="trip-person-name-wrap">
+                        <strong className="trip-ellipsis" title={member.name}>
+                          {member.name}
+                        </strong>
+                        <span className="trip-subtitle">
+                          Paid {money(totalPaidPaise)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div
+                      className={`trip-balance-pill ${
+                        netBalance === 0
+                          ? "is-settled"
+                          : isPositive
+                          ? "is-credit"
+                          : "is-debt"
+                      }`}
+                    >
+                      <span className="trip-balance-label">
+                        {netBalance === 0
+                          ? "Settled"
+                          : isPositive
+                          ? "Receives"
+                          : "Pays"}
+                      </span>
+                      <strong>
+                        {netBalance === 0
+                          ? money(0)
+                          : `${money(
+                              Math.abs(netBalance)
+                            )}`}
+                      </strong>
+                    </div>
+                  </div>
+
+                  {memberExpenses.length > 0 ? (
+                    <ul
+                      className={`trip-person-expenses ${
+                        memberExpenses.length > 3 ? "is-scrollable" : ""
+                      }`}
+                    >
+                      {memberExpenses.map((exp) => (
+                        <li
+                          className="trip-person-expense-item"
+                          key={exp._id}
+                        >
+                          <div className="trip-person-expense-meta">
+                            <strong
+                              className="trip-ellipsis"
+                              title={exp.description}
+                            >
+                              {exp.description}
+                            </strong>
+                            <span className="trip-subtitle">
+                              {formatDate(exp.expenseDate)}
+                              {exp.category ? ` · ${exp.category}` : ""}
+                            </span>
+                          </div>
+
+                          <div className="trip-person-expense-right">
+                            <strong className="trip-person-expense-amt">
+                              {money(exp.amountPaise)}
+                            </strong>
+                            {canDeleteExpense(exp) && (
+                              <button
+                                type="button"
+                                className="trip-icon-btn trip-icon-btn-danger trip-expense-delete-btn"
+                                title={`Delete ${exp.description}`}
+                                aria-label={`Delete ${exp.description}`}
+                                onClick={() =>
+                                  deleteExpense(exp._id, exp.description)
+                                }
+                              >
+                                <DeleteOutlineRounded />
+                              </button>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="trip-person-empty">No expenses paid yet.</p>
+                  )}
+                </article>
+              );
+            }
+          )}
+        </div>
+      </section>
+
+      {settingsOpen && (
+        <div
+          className="trip-modal-backdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setSettingsOpen(false);
+          }}
+        >
+          <section
+            className="trip-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="trip-settings-title"
+          >
+            <div className="trip-card-header">
+              <div className="trip-card-header-left">
+                <div className="trip-icon-tile">
+                  <SettingsRounded />
+                </div>
+                <div className="trip-card-titles">
+                  <h2 id="trip-settings-title">TripSplit settings</h2>
+                  <p>Update details or delete group</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="trip-icon-btn"
+                onClick={() => setSettingsOpen(false)}
+                aria-label="Close settings"
+              >
+                <CloseRounded />
+              </button>
+            </div>
+
+            <form className="trip-form" onSubmit={saveSettings}>
+              <div className="trip-field-group">
+                <label className="trip-label" htmlFor="settings-name">
+                  Name
+                </label>
+                <div className="trip-field">
                   <input
-                    type="date"
-                    value={settings.startDate}
+                    id="settings-name"
+                    required
+                    value={settings.name}
+                    onChange={(event) =>
+                      setSettings({ ...settings, name: event.target.value })
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="trip-field-group">
+                <label className="trip-label" htmlFor="settings-desc">
+                  Description
+                </label>
+                <div className="trip-field trip-field-textarea">
+                  <textarea
+                    id="settings-desc"
+                    rows={3}
+                    value={settings.description}
                     onChange={(event) =>
                       setSettings({
                         ...settings,
-                        startDate: event.target.value,
+                        description: event.target.value,
                       })
                     }
                   />
-                </label>
-                <label>
-                  End date
-                  <input
-                    type="date"
-                    value={settings.endDate}
-                    onChange={(event) =>
-                      setSettings({ ...settings, endDate: event.target.value })
-                    }
-                  />
-                </label>
+                </div>
               </div>
-              <button className="trip-primary">Save settings</button>
-              <button
-                type="button"
-                className="trip-delete-button"
-                onClick={deleteTrip}
-              >
-                Delete TripSplit
-              </button>
+
+              <div className="trip-date-grid">
+                <div className="trip-field-group">
+                  <label className="trip-label" htmlFor="settings-start">
+                    Start date
+                  </label>
+                  <div className="trip-field">
+                    <input
+                      id="settings-start"
+                      type="date"
+                      value={settings.startDate}
+                      onChange={(event) =>
+                        setSettings({
+                          ...settings,
+                          startDate: event.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="trip-field-group">
+                  <label className="trip-label" htmlFor="settings-end">
+                    End date
+                  </label>
+                  <div className="trip-field">
+                    <input
+                      id="settings-end"
+                      type="date"
+                      value={settings.endDate}
+                      onChange={(event) =>
+                        setSettings({
+                          ...settings,
+                          endDate: event.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="trip-modal-actions">
+                <button className="trip-btn trip-btn-primary" type="submit">
+                  Save settings
+                </button>
+                <button
+                  type="button"
+                  className="trip-btn trip-btn-danger"
+                  onClick={deleteTrip}
+                >
+                  Delete TripSplit
+                </button>
+              </div>
             </form>
           </section>
         </div>
@@ -692,4 +1324,5 @@ function TripSplit() {
     </main>
   );
 }
+
 export default TripSplit;
