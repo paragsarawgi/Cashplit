@@ -1,12 +1,16 @@
 
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
+import useAuth from "../hooks/useAuth";
 import API_BASE_URL from "../config/api.js";
 import Button from "../components/common/Button";
 import PublicNavbar from "../components/layouts/PublicNavbar";
 import "./Auth.css";
 
 function SignUp() {
+  const { setUser } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverMessage, setServerMessage] = useState("");
   const [serverError, setServerError] = useState("");
@@ -81,7 +85,43 @@ function SignUp() {
       if (!response.ok) {
         throw new Error(data.message || "Account creation failed.");
       }
-      setServerMessage("Account created successfully! You can now log in.");
+      // Sign in immediately after registration so the original invitation
+      // can be completed using the authenticated session.
+      const loginResponse = await fetch(`${API_BASE_URL}/login`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          identifier: formData.email.trim(),
+          password: formData.password,
+        }),
+      });
+
+      const loginText = await loginResponse.text();
+      let loginData = {};
+      try {
+        loginData = loginText ? JSON.parse(loginText) : {};
+      } catch {
+        loginData = {};
+      }
+
+      if (!loginResponse.ok || !loginData.user) {
+        throw new Error(
+          loginData.message ||
+            "Your account was created, but automatic login failed. Please log in."
+        );
+      }
+
+      setUser(loginData.user);
+
+      const params = new URLSearchParams(location.search);
+      const returnTo = params.get("returnTo") || params.get("next");
+      const safeReturnTo =
+        returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//")
+          ? returnTo
+          : "/dashboard";
+
+      navigate(safeReturnTo, { replace: true });
     } catch (error) {
       setServerError(
         error.message || "Unable to connect to the server. Please try again."
@@ -265,7 +305,7 @@ function SignUp() {
               </form>
               <p className="auth-switch">
                 Already have an account?{" "}
-                <Link className="auth-link" to="/login">
+                <Link className="auth-link" to={`/login${location.search}`}>
                   Log in
                 </Link>
               </p>
