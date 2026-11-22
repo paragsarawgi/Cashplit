@@ -51,6 +51,13 @@ const groupSchema = new mongoose.Schema({
         type: [memberSchema],
         default: [],
     },
+    // Bumped by Expense write hooks (add/edit/delete). Expense deletions leave no
+    // trace in the Expense collection, so this is the only way to reflect them.
+    // Legacy documents without it are backfilled at read time by withLastActivity().
+    lastActivityAt: {
+        type: Date,
+        default: Date.now,
+    },
 },{ timestamps: true });
 // Validate participant references based on group type
 groupSchema.pre("validate", function () {

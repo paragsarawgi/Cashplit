@@ -1,4 +1,8 @@
 
+/* =========================================
+   AUTHENTICATION LAYOUT
+========================================= */
+
 .auth-layout {
   min-height: 100vh;
   min-height: 100svh;
@@ -6,12 +10,14 @@
   flex-direction: column;
   background-color: var(--color-background);
 }
+
 .auth-page {
   flex: 1;
   width: 100%;
   min-height: 100vh;
   min-height: 100svh;
 }
+
 .auth-shell {
   width: 100%;
   min-height: 100vh;
@@ -21,6 +27,11 @@
   overflow: hidden;
   background-color: var(--color-surface);
 }
+
+/* =========================================
+   FORM PANEL
+========================================= */
+
 .auth-form-panel {
   display: flex;
   align-items: center;
@@ -28,78 +39,101 @@
   min-width: 0;
   padding: 110px clamp(32px, 7vw, 100px) 48px;
   background-color: var(--color-surface);
+  box-sizing: border-box;
 }
+
 .auth-form-content {
   width: 100%;
   max-width: 500px;
   margin-inline: auto;
 }
+
 .auth-heading {
-  margin-bottom: 10px;
+  margin: 0 0 12px;
   color: var(--color-text);
   font-size: clamp(30px, 3vw, 40px);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -1.2px;
 }
+
 .auth-description {
   max-width: 440px;
-  margin-bottom: 30px;
+  margin: 0 0 32px;
   color: var(--color-text-secondary);
   font-size: 14px;
   line-height: 1.7;
 }
+
+/* =========================================
+   FORM ELEMENTS
+========================================= */
+
 .auth-form {
   width: 100%;
   display: grid;
-  gap: 18px;
+  gap: 20px;
 }
+
 .auth-field {
   min-width: 0;
   display: grid;
-  gap: 7px;
+  gap: 9px;
 }
+
 .auth-label {
   color: var(--color-text);
   font-size: 13px;
   font-weight: 600;
 }
+
 .auth-input {
   width: 100%;
-  min-height: 46px;
-  padding: 11px 13px;
+  min-height: 50px;
+  padding: 13px 15px;
   box-sizing: border-box;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   background-color: var(--color-surface);
   color: var(--color-text);
   font: inherit;
   font-size: 14px;
-  transition: var(--transition);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
+
+.auth-input:hover {
+  border-color: var(--color-primary);
+}
+
 .auth-input:focus {
   border-color: var(--color-primary);
-  outline: 3px solid rgba(8, 122, 75, 0.14);
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(8, 122, 75, 0.10);
 }
+
 .auth-input[aria-invalid="true"] {
   border-color: #b42318;
 }
+
 .auth-input::placeholder {
   color: #9aa39e;
   font-size: 13px;
 }
+
 .auth-password-wrapper {
   position: relative;
   width: 100%;
 }
+
 .auth-password-wrapper .auth-input {
   padding-right: 76px;
 }
+
 .auth-password-toggle {
   position: absolute;
   top: 50%;
-  right: 12px;
-  padding: 4px;
+  right: 13px;
+  padding: 8px 4px;
   border: 0;
   background: transparent;
   color: var(--color-primary-dark);
@@ -110,140 +144,295 @@
   white-space: nowrap;
   transform: translateY(-50%);
 }
+
+.auth-password-toggle:hover {
+  color: var(--color-primary);
+}
+
+/* =========================================
+   CHECKBOX AND LINKS
+========================================= */
+
 .auth-form-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 2px;
+  margin-top: 0;
 }
+
 .auth-checkbox {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   color: var(--color-text-secondary);
   cursor: pointer;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
+
 .auth-checkbox input {
-  width: 15px;
-  height: 15px;
+  width: 17px;
+  height: 17px;
   flex-shrink: 0;
   accent-color: var(--color-primary);
+  cursor: pointer;
 }
+
 .auth-link {
   color: var(--color-primary-dark);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   text-decoration: none;
 }
+
 .auth-link:hover {
   color: var(--color-primary);
   text-decoration: underline;
 }
+
+/* =========================================
+   BUTTON AND FEEDBACK
+========================================= */
+
 .auth-submit {
   width: 100%;
-  min-height: 46px;
+  min-height: 50px;
   margin-top: 4px;
   cursor: pointer;
 }
+
 .auth-submit:disabled {
   cursor: not-allowed;
   opacity: 0.7;
 }
+
 .auth-error {
   margin: 0;
   color: #b42318;
   font-size: 12px;
-  line-height: 1.4;
-}
-.auth-feedback {
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  background-color: var(--color-primary-light);
-  color: var(--color-primary-dark);
-  font-size: 12px;
   line-height: 1.5;
 }
+
+.auth-feedback {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background-color: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
 .auth-switch {
-  margin-top: 24px;
+  margin: 28px 0 0;
   color: var(--color-text-secondary);
   font-size: 13px;
+  line-height: 1.6;
   text-align: center;
 }
+
+/* =========================================
+   PROMOTIONAL PANEL
+========================================= */
+
 .auth-promo {
   min-width: 0;
   min-height: 100%;
   background-color: var(--color-primary-dark);
   background-image:
-    linear-gradient(rgba(6, 95, 59, 0.08), rgba(6, 95, 59, 0.08)),
+    linear-gradient(
+      rgba(6, 95, 59, 0.08),
+      rgba(6, 95, 59, 0.08)
+    ),
     url("../assets/herobg-dark.png");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 }
-/* Signup form layout */
+
+/* =========================================
+   SIGNUP FORM
+========================================= */
+
 .auth-form--signup {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 18px 16px;
 }
+
 .auth-form--signup .auth-terms,
 .auth-form--signup .auth-submit,
 .auth-form--signup .auth-feedback,
 .auth-form--signup > .auth-error {
   grid-column: 1 / -1;
 }
+
 .auth-terms {
   display: grid;
-  gap: 6px;
+  gap: 7px;
   margin-top: 2px;
 }
+
 .auth-form--signup .auth-switch {
-  margin-top: 24px;
+  margin-top: 28px;
 }
-/* Tablet and smaller screens */
+
+/* =========================================
+   TABLET
+========================================= */
+
 @media (max-width: 900px) {
   .auth-form-panel {
     padding-inline: 32px;
   }
+
   .auth-heading {
     font-size: 32px;
   }
+
+  .auth-promo {
+    background-position: 60% center;
+  }
 }
-/* Mobile layout */
+
+/* =========================================
+   MOBILE
+========================================= */
+
 @media (max-width: 767px) {
+
   .auth-page {
     min-height: 100vh;
     min-height: 100svh;
   }
+
   .auth-shell {
     display: block;
     min-height: 100vh;
     min-height: 100svh;
+    overflow: visible;
   }
+
+  /* Main change:
+     Start from the top instead of vertical centering. */
+
   .auth-form-panel {
     width: 100%;
     min-height: 100vh;
     min-height: 100svh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
     box-sizing: border-box;
-    padding: 105px 24px 40px;
+
+    padding:
+      calc(100px + env(safe-area-inset-top))
+      26px
+      calc(48px + env(safe-area-inset-bottom));
   }
+
   .auth-form-content {
-    max-width: 460px;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
   }
+
+  /* Heading */
+
   .auth-heading {
+    margin-bottom: 12px;
     font-size: clamp(30px, 8vw, 36px);
+    line-height: 1.2;
+    letter-spacing: -1px;
   }
+
   .auth-description {
-    margin-bottom: 26px;
+    max-width: 380px;
+    margin-bottom: 34px;
+    font-size: 14px;
+    line-height: 1.7;
   }
+
+  /* Form */
+
   .auth-form {
-    gap: 16px;
+    gap: 23px;
   }
+
+  .auth-field {
+    gap: 10px;
+  }
+
+  .auth-label {
+    font-size: 13px;
+  }
+
+  /* Larger mobile touch targets */
+
+  .auth-input {
+    min-height: 54px;
+    padding: 15px 16px;
+    border-radius: 11px;
+    font-size: 16px;
+  }
+
+  .auth-input::placeholder {
+    font-size: 14px;
+  }
+
+  .auth-password-wrapper .auth-input {
+    padding-right: 78px;
+  }
+
+  .auth-password-toggle {
+    right: 14px;
+    font-size: 13px;
+    padding: 10px 4px;
+  }
+
+  /* Remember me and forgot password */
+
+  .auth-form-row {
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: -2px;
+  }
+
+  .auth-checkbox {
+    gap: 9px;
+    font-size: 13px;
+  }
+
+  .auth-checkbox input {
+    width: 18px;
+    height: 18px;
+  }
+
+  .auth-link {
+    font-size: 13px;
+  }
+
+  /* Primary action */
+
+  .auth-submit {
+    min-height: 54px;
+    margin-top: 2px;
+    border-radius: 11px;
+    font-size: 15px;
+  }
+
+  .auth-switch {
+    margin-top: 32px;
+    font-size: 13px;
+  }
+
+  /* Signup */
+
   .auth-form--signup {
     grid-template-columns: 1fr;
+    gap: 21px;
   }
+
   .auth-form--signup .auth-field,
   .auth-form--signup .auth-terms,
   .auth-form--signup .auth-submit,
@@ -251,18 +440,166 @@
   .auth-form--signup > .auth-error {
     grid-column: 1;
   }
+
+  .auth-form--signup .auth-terms {
+    margin-top: 0;
+  }
+
+  .auth-form--signup .auth-switch {
+    margin-top: 30px;
+  }
+
+  /* Hide desktop promotional artwork */
+
   .auth-promo {
     display: none;
   }
 }
-/* Small mobile screens */
+
+/* =========================================
+   SMALL MOBILE DEVICES
+========================================= */
+
 @media (max-width: 420px) {
+
   .auth-form-panel {
-    padding-inline: 20px;
+    padding-left: 21px;
+    padding-right: 21px;
   }
+
+  .auth-heading {
+    font-size: 30px;
+  }
+
+  .auth-description {
+    margin-bottom: 29px;
+    font-size: 13px;
+  }
+
+  .auth-form {
+    gap: 21px;
+  }
+
+  .auth-form-row {
+    gap: 8px;
+  }
+
+  .auth-checkbox,
+  .auth-link {
+    font-size: 12px;
+  }
+}
+
+/* =========================================
+   EXTRA SMALL DEVICES
+========================================= */
+
+@media (max-width: 350px) {
+
+  .auth-form-panel {
+    padding-left: 17px;
+    padding-right: 17px;
+  }
+
   .auth-form-row {
     align-items: flex-start;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
   }
 }
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+.auth-link:focus-visible,
+.auth-password-toggle:focus-visible,
+.auth-checkbox input:focus-visible {
+  outline: 3px solid rgba(8, 122, 75, 0.25);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-input {
+    transition: none;
+  }
+}
+
+/* Mobile: fixed viewport, vertically centered auth form */
+@media (max-width: 767px) {
+  /* html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+  } */
+
+  .auth-layout,
+  .auth-page {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .auth-shell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .auth-form-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 20px 24px;
+    overflow: hidden;
+  }
+
+  .auth-form-content {
+    width: 100%;
+    max-width: 440px;
+    margin: auto;
+  }
+
+  /* Remove the promotional panel on mobile */
+  .auth-promo-panel {
+    display: none;
+  }
+}
+
+/* Slightly shift auth forms upward on mobile */
+@media (max-width: 767px) {
+  .auth-form-content {
+    transform: translateY(-50px);
+  }
+}
+
+/* Disable scrolling only on Login and Signup pages */
+@media (max-width: 767px) {
+  .auth-layout {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .auth-shell {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+

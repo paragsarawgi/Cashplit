@@ -1,460 +1,723 @@
-﻿.group-split-page {
+﻿/* ==========================================================================
+   GroupSplit - follows the Cashplit BillSplit design notes
+   Page: one grid stack, 24px gaps, every child min-width: 0
+   Breakpoints: 1100 (two columns, summary left), 700 (phone type/padding),
+   plus a container query on each card (<= 460px) for the amounts grid.
+   Classes are group- prefixed so they never collide with BillSplit.css.
+   ========================================================================== */
+
+/* ---------- Page ---------- */
+.group-split-page {
+  display: grid;
+  align-content: start;
+  gap: 24px;
   min-height: 100%;
+  padding: 0 0 64px;
+  background-color: var(--color-background);
+
+  --group-field-height: 42px;
+  --group-gap: 8px;
+}
+
+.group-split-page > * {
+  min-width: 0;
 }
 
 .group-split-header {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 24px;
+  gap: 16px;
+}
+
+.group-split-header__text {
+  min-width: 0;
 }
 
 .group-split-header h1 {
   color: var(--color-text);
-  font-size: clamp(32px, 5vw, 48px);
+  font-size: 30px;
   font-weight: 700;
-  letter-spacing: -1.5px;
-  line-height: 1.15;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
 }
 
-.group-split-header > div > p:last-child {
+.group-split-header__text p {
   max-width: 640px;
-  margin-top: 10px;
+  margin-top: 8px;
   color: var(--color-text-secondary);
-  font-size: 15px;
+  font-size: 13px;
 }
 
-.remove-link {
-  border: 0;
-  background: transparent;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
+.group-split-header__reset {
+  flex-shrink: 0;
 }
 
-.remove-link:hover {
-  color: var(--color-primary);
-}
-
-.group-split-content {
+/* Summary first in the DOM: top on mobile, left on laptop. */
+.group-split-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(360px, 0.9fr);
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
 }
 
-.group-split-input-column {
+.group-split-column {
   display: grid;
-  align-content: start;
-  gap: 16px;
+  gap: 24px;
   min-width: 0;
 }
 
-.group-card,
-.group-results-card {
+@media (min-width: 1100px) {
+  .group-split-layout {
+    grid-template-columns: minmax(320px, 0.9fr) minmax(0, 1.1fr);
+  }
+}
+
+/* Sticky lives on the column (the grid item), and only when the column fits
+   the screen. It stops working if an ancestor sets overflow: hidden/auto. */
+@media (min-width: 1100px) and (min-height: 820px) {
+  .group-split-column--summary {
+    position: sticky;
+    top: 24px;
+  }
+}
+
+/* ---------- Section card + header pattern ---------- */
+.group-card {
+  container: group-card / inline-size;
+  min-width: 0;
   padding: 22px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  background-color: var(--color-surface);
   box-shadow: var(--shadow-card);
 }
 
-.group-card__heading,
-.results-card__header,
-.expense-list__heading,
-.settlement-row,
-.group-save-area {
+.group-card__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  margin-bottom: 20px;
 }
 
 .group-card__heading {
-  justify-content: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
 }
 
-.section-icon {
+.group-card__icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.group-card__icon svg {
+  font-size: 20px;
+}
+
+.group-card__text {
+  min-width: 0;
+}
+
+.group-card__title {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.group-card__subtitle {
+  margin: 2px 0 0;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Buttons ---------- */
+.group-action {
   display: grid;
   flex-shrink: 0;
   place-items: center;
   width: 34px;
   height: 34px;
+  padding: 0;
+  border: 1px solid var(--color-border);
   border-radius: 10px;
-  background: var(--color-primary-light);
+  background-color: var(--color-primary-light);
   color: var(--color-primary);
-}
-
-.section-icon svg {
-  font-size: 19px;
-}
-
-.group-card h2,
-.group-results-card h2 {
-  margin-top: 4px;
-  font-size: 20px;
-  line-height: 1.25;
-}
-
-.group-field {
-  display: grid;
-  gap: 6px;
-  color: var(--color-text-secondary);
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.group-field input {
-  width: 100%;
-  min-width: 0;
-  padding: 10px 11px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  outline: 0;
-  background: var(--color-background);
-  color: var(--color-text);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 400;
-}
-
-.group-field input:focus,
-.currency-input:focus-within {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(8, 122, 75, 0.12);
-}
-
-.expense-list {
-  display: grid;
-  gap: 10px;
-  margin-top: 24px;
-}
-
-.expense-list__heading {
-  color: var(--color-text-secondary);
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.participant-count {
-  color: var(--color-text-secondary);
-  font-size: 11px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.participant-section-total {
-  display: grid;
-  flex-shrink: 0;
-  gap: 2px;
-  margin-left: auto;
-  text-align: right;
-}
-
-.participant-section-total span {
-  color: var(--color-text-secondary);
-  font-size: 10px;
-  font-weight: 500;
-}
-
-.participant-section-total strong {
-  color: var(--color-primary-dark);
-  font-size: 14px;
-}
-
-.outline-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 38px;
-  padding: 9px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-primary-dark);
   cursor: pointer;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 
-.outline-button:hover {
-  border-color: var(--color-primary);
-  background: var(--color-primary-light);
+.group-action svg {
+  font-size: 20px;
 }
 
-.outline-button:focus-visible {
-  outline: 3px solid rgba(8, 122, 75, 0.18);
-  outline-offset: 2px;
+.group-action:hover {
+  background-color: var(--color-primary);
+  color: #ffffff;
+  transform: translateY(-1px);
 }
 
-.outline-button svg {
-  font-size: 17px;
-}
-
-.group-expense-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: 28px minmax(110px, 0.7fr) minmax(160px, 1fr) 30px;
-  align-items: center;
-  gap: 9px;
-}
-
-.expense-number {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--color-primary-light);
-  color: var(--color-primary-dark);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.currency-input {
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-background);
-}
-
-.currency-input span {
-  padding-left: 10px;
-  color: var(--color-primary);
-  font-weight: 700;
-}
-
-.currency-input input {
-  border: 0;
-  box-shadow: none;
+.group-action:focus-visible,
+.group-icon-button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
 }
 
 .group-icon-button {
   display: grid;
+  flex-shrink: 0;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 29px;
+  height: 29px;
+  padding: 0;
   border: 0;
+  border-radius: 8px;
   background: transparent;
   color: var(--color-text-secondary);
   cursor: pointer;
-}
-
-.group-icon-button:hover {
-  color: var(--color-primary-dark);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .group-icon-button svg {
   font-size: 18px;
 }
 
-.expense-error {
-  grid-column: 2 / -1;
-  color: var(--color-error, #dc2626);
-  font-size: 10px;
+.group-icon-button:hover:not(:disabled) {
+  background-color: #FEE2E2;
+  color: #DC2626;
 }
 
-.group-input-hint,
-.results-empty,
-.group-login-prompt,
-.group-save-area span {
+.group-icon-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.group-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.group-button svg {
+  font-size: 20px;
+}
+
+.group-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+/* ---------- Form fields ---------- */
+.group-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: var(--group-field-height);
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* The ring lives on the wrapper only: the input itself never draws a border
+   or ring, so there is no second green border inside the field. */
+.group-field:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+.group-field.is-invalid {
+  border-color: var(--color-error, #DC2626);
+}
+
+.group-field.is-invalid:focus-within {
+  box-shadow: 0 0 0 3px #FEE2E2;
+}
+
+.group-field--amount {
+  padding-right: 4px;
+}
+
+.group-field__input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+
+.group-field__input::placeholder {
   color: var(--color-text-secondary);
-  font-size: 11px;
-  line-height: 1.6;
+  opacity: 1;
 }
 
-.group-input-hint {
-  margin-top: 14px;
+.group-field__prefix {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 700;
 }
 
-.group-results-card {
-  align-self: start;
-  position: sticky;
-  top: 24px;
-  border-color: var(--color-primary-dark);
-  background: linear-gradient(145deg, var(--color-primary-dark), var(--color-primary));
-  color: #fff;
+.group-field-error {
+  margin: 0;
+  color: var(--color-error, #DC2626);
+  font-size: 12px;
+  font-weight: 500;
 }
 
-.group-results-card h2 {
-  color: #fff;
-}
-
-.group-results-details {
+/* ---------- Expenses: person cards (inset on --color-background) ---------- */
+.group-people {
   display: grid;
-  gap: 12px;
-  margin-bottom: 20px;
+  gap: var(--group-gap);
 }
 
-.results-edit-field {
-  color: rgba(255, 255, 255, 0.76);
+.group-person {
+  display: grid;
+  gap: var(--group-gap);
+  min-width: 0;
+  padding: 4px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-background);
 }
 
-.results-edit-control {
+/* name | person total | add expense | delete person */
+.group-person__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 34px 29px;
+  align-items: center;
+  gap: var(--group-gap);
+  min-width: 0;
+}
+
+.group-person__total {
+  min-width: 0;
+  max-width: 110px;
+  overflow: hidden;
+  color: var(--color-primary-dark);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Amounts: 3 per line, 2 in narrow cards, newest first. After 2 rows the
+   list scrolls. Padding + negative margin keep the 3px focus ring from being
+   clipped by the scroll container without moving the fields. */
+.group-amounts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: min-content;
+  align-content: start;
+  gap: var(--group-gap);
+  box-sizing: border-box;
+  max-height: calc(var(--group-field-height) * 2 + var(--group-gap) + 8px);
+  margin: -3px;
+  padding: 3px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-color: var(--color-primary) var(--color-primary-light);
+  scrollbar-width: thin;
+}
+
+.group-amounts::-webkit-scrollbar {
+  width: 6px;
+}
+
+.group-amounts::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background-color: var(--color-primary-light);
+}
+
+.group-amounts::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background-color: var(--color-primary);
+}
+
+.group-amounts::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-primary-dark);
+}
+
+.group-amount {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.group-amount .group-icon-button {
+  width: 24px;
+  height: 24px;
+}
+
+.group-amount .group-icon-button svg {
+  font-size: 16px;
+}
+
+.group-hint {
+  margin: 16px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ---------- Summary (featured card) ---------- */
+.group-summary {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--color-primary-dark);
+  background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary));
+  color: #ffffff;
+}
+
+.group-summary::before {
+  content: "";
+  position: absolute;
+  top: -70px;
+  right: -60px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.group-summary > * {
   position: relative;
 }
 
-.results-edit-control input,
-.results-edit-control textarea {
-  width: 100%;
-  min-width: 0;
-  padding: 9px 36px 9px 11px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: var(--radius-sm);
-  outline: 0;
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  font: inherit;
-  font-size: 13px;
+.group-summary .group-card__icon {
+  width: 38px;
+  height: 38px;
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
 }
 
-.results-edit-control textarea {
-  min-height: 52px;
-  resize: vertical;
+.group-summary .group-card__title {
+  color: #ffffff;
 }
 
-.results-edit-control input::placeholder,
-.results-edit-control textarea::placeholder {
-  color: rgba(255, 255, 255, 0.62);
-}
-
-.results-edit-control input:focus,
-.results-edit-control textarea:focus {
-  border-color: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
-}
-
-.results-edit-control svg {
-  position: absolute;
-  top: 50%;
-  right: 10px;
-  width: 16px;
-  height: 16px;
-  color: rgba(255, 255, 255, 0.72);
-  pointer-events: none;
-  transform: translateY(-50%);
-}
-
-.results-edit-control--textarea svg {
-  top: 12px;
-  transform: none;
-}
-
-.results-total {
-  font-size: 22px;
-}
-
-.results-empty {
-  margin-top: 24px;
+.group-summary .group-card__subtitle {
   color: rgba(255, 255, 255, 0.76);
 }
 
-.balance-table {
-  margin-top: 22px;
+.group-summary .group-action {
+  border-color: rgba(255, 255, 255, 0.28);
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
 }
 
-.balance-table__head,
-.balance-table__row {
+.group-summary .group-action:hover {
+  background-color: #ffffff;
+  color: var(--color-primary-dark);
+}
+
+.group-summary .group-action:focus-visible,
+.group-button--light:focus-visible {
+  outline-color: #ffffff;
+}
+
+.group-summary__fields {
   display: grid;
-  grid-template-columns: 1fr 1.25fr 0.7fr;
-  align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
-.balance-table__head {
-  padding-bottom: 8px;
-  color: rgba(255, 255, 255, 0.66);
-  font-size: 10px;
+.group-summary__input {
+  display: block;
+  width: 100%;
+  height: var(--group-field-height);
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius-md);
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.balance-table__row {
-  padding: 12px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
-  font-size: 11px;
+.group-summary__input--textarea {
+  height: auto;
+  min-height: 64px;
+  padding: 10px 12px;
+  line-height: 1.4;
+  resize: none;
 }
 
-.balance-table__row span:nth-child(2) {
-  color: rgba(255, 255, 255, 0.75);
-  font-size: 10px;
+.group-summary__input::placeholder {
+  color: rgba(255, 255, 255, 0.64);
+  opacity: 1;
 }
 
-.balance-table__row span:last-child {
+.group-summary__input:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.group-summary__input:focus {
+  outline: 0;
+  border-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+}
+
+.group-summary__total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.group-summary__total span {
+  flex-shrink: 0;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 12px;
+}
+
+.group-summary__total strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
   text-align: right;
 }
 
-.is-positive {
-  color: #a7f3c4;
+.group-summary__status {
+  margin: 12px 0 0;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 12px;
 }
 
-.is-negative {
-  color: #fde68a;
+/* ---------- Results list (settlements + balances) ---------- */
+.group-results-list {
+  margin-top: 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+  scrollbar-width: thin;
 }
 
-.settlement-summary {
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
+/* Keeps the sticky summary inside the viewport when there are many people. */
+@media (min-width: 1100px) {
+  .group-results-list {
+    max-height: min(300px, 32vh);
+    padding-right: 4px;
+  }
 }
 
-.settlement-summary h3 {
+.group-results-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.group-results-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.35);
+}
+
+.group-results-label {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.group-results-label:not(:first-child) {
+  margin-top: 16px;
+}
+
+.group-results-list .group-summary__status {
+  margin-top: 8px;
+}
+
+.group-results-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
   font-size: 13px;
 }
 
-.settlement-summary p {
-  margin-top: 9px;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 11px;
+.group-results-row:last-child {
+  border-bottom: 0;
 }
 
-.settlement-row {
-  padding: 10px 0 0;
-  color: rgba(255, 255, 255, 0.82);
-  font-size: 11px;
+.group-results-row__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
 }
 
-.settlement-row > strong:last-child {
-  color: #fff;
+.group-results-row__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.group-login-prompt,
-.group-save-area,
-.form-message {
-  grid-column: 1 / -1;
+.group-results-row small {
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-
-.group-login-prompt a {
-  color: var(--color-primary-dark);
+.group-results-row strong {
+  flex-shrink: 0;
+  color: #ffffff;
+  font-size: 15px;
   font-weight: 700;
-  text-decoration: none;
 }
 
-.group-save-area {
-  justify-content: flex-start;
+/* ---------- Balances card (green, below Expenses, larger type) ---------- */
+.group-balances .group-card__title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
 }
 
-.group-save-area .btn {
-  padding: 10px 14px;
-  font-size: 11px;
+.group-balances .group-card__subtitle {
+  font-size: 13px;
 }
 
-.form-message {
-  padding: 11px 13px;
-  border-radius: var(--radius-sm);
-  color: var(--color-error, #dc2626);
-  background: #fff1f1;
-  font-size: 11px;
+.group-balances .group-summary__status,
+.group-balances .group-results-list {
+  margin-top: 0;
 }
 
-.form-message--success {
+/* The list is part of the page here, not a sticky card: no inner scroll. */
+.group-balances .group-results-list {
+  max-height: none;
+  padding-right: 0;
+}
+
+.group-balances .group-results-row {
+  padding: 16px 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.group-balances .group-results-row small {
+  font-size: 13px;
+  font-weight: 400;
+  white-space: normal;
+}
+
+.group-balances .group-results-row strong {
+  font-size: 19px;
+}
+
+/* ---------- Summary footer ---------- */
+.group-summary__footer {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.group-button--light {
+  width: 100%;
+  background-color: #ffffff;
   color: var(--color-primary-dark);
-  background: var(--color-primary-light);
 }
 
+.group-button--light:hover:not(:disabled) {
+  box-shadow: var(--shadow-card);
+  transform: translateY(-1px);
+}
+
+.group-summary__login {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.group-summary__login a {
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.group-summary__banner {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.group-summary__banner--error {
+  background-color: #FEE2E2;
+  color: #DC2626;
+}
+
+.group-summary__banner--success {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+/* ---------- Utilities ---------- */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -464,340 +727,180 @@
   white-space: nowrap;
 }
 
-@media (max-width: 1023px) {
-  .group-split-content {
-    grid-template-columns: 1fr;
+/* ---------- Narrow cards (container query, <= 460px content width) ---------- */
+@container group-card (max-width: 460px) {
+  .group-amounts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .group-results-card {
-    position: static;
+  .group-person__header {
+    gap: 6px;
+  }
+
+  .group-field {
+    padding-left: 8px;
+  }
+
+  .group-field--amount {
+    padding-right: 4px;
   }
 }
 
-@media (max-width: 600px) {
+/* ---------- Tablet / phone (<= 700px) ---------- */
+@media (max-width: 700px) {
+  .group-split-page {
+    padding: 0 0 48px;
+  }
+
   .group-split-header {
     align-items: flex-start;
-    flex-direction: column;
-    gap: 14px;
   }
 
-  .group-split-content {
-    gap: 16px;
+  .group-split-header h1 {
+    font-size: 22px;
   }
 
-  .group-card,
-  .group-results-card {
+  .group-split-header__text p,
+  .group-split-header__reset {
+    display: none; /* the summary card has its own reset */
+  }
+
+  .group-card {
     padding: 18px;
   }
 
-  .group-expense-row {
-    grid-template-columns: 28px minmax(0, 1fr) 30px;
+  .group-summary__total strong {
+    font-size: 26px;
   }
 
-  .group-expense-row .group-field:nth-of-type(2) {
-    grid-column: 2 / -1;
+  /* 16px inputs: iOS Safari zooms the page on focus for anything smaller. */
+  .group-field__input,
+  .group-summary__input {
+    font-size: 16px;
   }
 
-  .group-expense-row .group-icon-button {
-    grid-column: 3;
-    grid-row: 1;
+  .group-balances .group-card__title {
+    font-size: 19px;
   }
 
-  .expense-error {
-    grid-column: 2 / -1;
-  }
-
-  .balance-table__head,
-  .balance-table__row {
-    grid-template-columns: 0.9fr 1.2fr 0.7fr;
+  .group-balances .group-results-row strong {
+    font-size: 15px;
   }
 }
 
-/* =========================================================
-   GROUP SPLIT — PARTICIPANT & EXPENSE SECTION
-   Add this block at the END of GroupSplit.css.
-   It intentionally overrides only participant-related styles.
-   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .group-split-page * {
+    transition: none !important;
+  }
 
-/* Participant card */
-.group-participant {
-  padding: 15px 16px;
-  margin-bottom: 12px;
-  border: 1px solid var(--color-border, #e5e7eb);
-  border-radius: 12px;
-  background: var(--color-surface, #fff);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  .group-split-page *:hover {
+    transform: none !important;
+  }
+}
+/* ==========================================================================
+   Scroll after 4 items (persons, balances, and results on phones/tablets)
+   Each scrollbar only appears when a 5th item exists (:has), then the list is
+   capped to about four rows. Row heights are variables, tweak them here.
+   ========================================================================== */
+.group-split-page {
+  /* person card = field + gap + field + padding/border (42 + 8 + 42 + 10) */
+  --group-person-height: calc(var(--group-field-height) * 2 + var(--group-gap) + 10px);
+  --group-balance-row-height: 78px;
+  --group-settlement-row-height: 48px;
+  --group-results-label-height: 18px;
 }
 
-.group-participant:hover {
-  border-color: var(--color-primary, #087a4b);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+/* ---------- Expenses: scroll after 4 persons (all screen sizes) ---------- */
+.group-people:has(> .group-person:nth-child(5)) {
+  grid-auto-rows: min-content;
+  align-content: start;
+  max-height: calc(var(--group-person-height) * 4 + var(--group-gap) * 3 + 2px);
+  padding-right: 4px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-color: var(--color-primary) var(--color-primary-light);
+  scrollbar-width: thin;
 }
 
-/* Number + name + remove button share one clean line */
-.group-participant__header {
-  display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
+.group-people:has(> .group-person:nth-child(5))::-webkit-scrollbar {
+  width: 6px;
 }
 
-.group-participant .participant-avatar {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
+.group-people:has(> .group-person:nth-child(5))::-webkit-scrollbar-track {
+  border-radius: 999px;
   background-color: var(--color-primary-light);
-  color: var(--color-primary-dark);
-  font-size: 12px;
-  font-weight: 700;
-  margin: 0;
-  align-self: center;
 }
 
-.group-participant__payer {
-  display: grid;
-  gap: 5px;
-  width: 100%;
-  min-width: 0;
-  margin: 0;
+.group-people:has(> .group-person:nth-child(5))::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background-color: var(--color-primary);
 }
 
-.group-participant__payer > span {
-  color: var(--color-text-secondary);
-  font-size: 11px;
-  font-weight: 600;
+/* ---------- Balances: scroll after 4 rows (all screen sizes) ---------- */
+.group-balances .group-results-list:has(> .group-results-row:nth-child(5)) {
+  max-height: calc(var(--group-balance-row-height) * 4 + 2px);
+  padding-right: 4px;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
-.group-participant__payer input {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  height: 42px;
-  padding: 9px 40px 9px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  outline: none;
-  background: var(--color-background);
-  color: var(--color-text);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.group-participant__payer input:focus {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(8, 122, 75, 0.10);
-}
-
-/* The default person name is shown as a hint, not as entered text */
-.group-participant__payer input::placeholder {
-  color: var(--color-text-secondary);
-  opacity: 0.48;
-  font-weight: 400;
-}
-
-.participant-name-control {
-  position: relative;
-}
-
-.participant-remove {
-  position: absolute;
-  top: 50%;
-  right: 4px;
-  width: 26px;
-  height: 26px;
-  transform: translateY(-50%);
-}
-
-.participant-remove,
-.participant-amount-remove {
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1;
-}
-
-.participant-header-total {
-  display: grid;
-  align-content: center;
-  gap: 2px;
-  min-width: 76px;
-  text-align: right;
-  white-space: nowrap;
-}
-
-.participant-header-total span {
-  color: var(--color-text-secondary);
-  font-size: 10px;
-  font-weight: 500;
-}
-
-.participant-header-total strong {
-  color: var(--color-text);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-/* Expense fields line up beneath the name field, not beneath the number */
-.participant-amounts {
-  margin: 10px 0 0 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-.participant-amounts__items {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.participant-amount-row {
-  position: relative;
-  display: flex;
-  flex: 0 1 175px;
-  align-items: center;
-  min-width: 130px;
-  gap: 4px;
-  margin: 0;
-}
-
-.participant-amount-field {
-  flex: 1;
-  min-width: 0;
-}
-
-.participant-amount-field .currency-input {
-  position: relative;
-  width: 100%;
-  min-height: 40px;
-}
-
-.participant-amount-field .currency-input:focus-within {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(8, 122, 75, 0.10);
-}
-
-.participant-amount-field .currency-input span {
-  padding-left: 9px;
-  font-size: 11px;
-}
-
-.participant-amount-field .currency-input input {
-  min-width: 0;
-  padding: 8px 34px 8px 8px;
-  font-size: 13px;
-}
-
-.participant-amount-field .currency-input input.is-default-amount {
-  color: var(--color-text-secondary);
-  opacity: 0.55;
-}
-
-.participant-amount-remove {
-  position: absolute;
-  top: 50%;
-  right: 4px;
-  width: 24px;
-  height: 24px;
-  transform: translateY(-50%);
-}
-
-.participant-add-expense {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 36px;
-  flex: 0 0 34px;
-  padding: 0;
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-primary-dark);
-  cursor: pointer;
-  transition:  border-color 0.2s ease, background 0.2s ease;
-}
-
-.participant-add-expense:hover {
-  border-color: var(--color-primary);
-  background: var(--color-primary-light);
-}
-
-.participant-amount-row .expense-error {
-  position: absolute;
-  top: calc(100% + 2px);
-  left: 0;
-  white-space: nowrap;
-}
-
-/* Compact layout on phones */
-@media (max-width: 600px) {
-  .group-split-header p{
-    display: none;
-  }
-  .group-participant {
-    padding: 12px;
-    margin-bottom: 10px;
-  }
-  
-  .group-participant__header {
-    grid-template-columns: 34px minmax(0, 1fr) auto;
-    gap: 8px;
-  }
-  
-  .group-participant__payer input {
-    height: 40px;
-    padding: 8px 36px 8px 10px;
-    font-size: 13px;
-  }
-  
-  .participant-amounts {
-    margin: 9px 0 0 42px;
-  }
-  
-  .participant-amounts__items {
-    gap: 7px;
-  }
-  
-  .participant-amount-row {
-    flex-basis: 150px;
-    min-width: 120px;
-  }
-  
-  .participant-add-expense {
-    width: 32px;
-    height: 34px;
-    flex-basis: 32px;
-  }
-  
-  .participant-header-total {
-    min-width: 66px;
-  }
-  
-  .participant-header-total strong {
-    font-size: 11px;
+/* ---------- Results card: scroll after 4 settlements below 1100px ---------- */
+/* (the label is the list's first child, so the 5th settlement is child 6) */
+@media (max-width: 1099px) {
+  .group-summary:not(.group-balances) .group-results-list:has(> .group-results-row:nth-child(6)) {
+    max-height: calc(
+      var(--group-results-label-height) + var(--group-settlement-row-height) * 4 + 2px
+    );
+    padding-right: 4px;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 }
 
-@media (max-width: 380px) {
-  .group-split-header p{
-    display: none;
-  }
-  .participant-amounts {
-    margin-left: 0;
-  }
+/* Light, clearly visible scrollbar on the green cards */
+.group-balances .group-results-list:has(> .group-results-row:nth-child(5)),
+.group-summary:not(.group-balances) .group-results-list {
+  scrollbar-color: rgba(255, 255, 255, 0.7) rgba(255, 255, 255, 0.16);
+}
 
-  .participant-amounts__items {
-    gap: 8px;
-  }
+.group-balances .group-results-list:has(> .group-results-row:nth-child(5))::-webkit-scrollbar-track,
+.group-summary:not(.group-balances) .group-results-list::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.16);
+}
 
-  .participant-amount-row {
-    flex-basis: 100%;
-    min-width: 0;
+.group-balances .group-results-list:has(> .group-results-row:nth-child(5))::-webkit-scrollbar-thumb,
+.group-summary:not(.group-balances) .group-results-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.7);
+}
+
+/* On phones the balance meta line wraps to two lines, so rows are taller */
+@media (max-width: 700px) {
+  .group-split-page {
+    --group-balance-row-height: 98px;
+  }
+}
+/* ==========================================================================
+   Space between content and scrollbars
+   Only applies where a scrollbar can actually appear (same :has() conditions
+   as the "scroll after 4" rules), so nothing else moves.
+   ========================================================================== */
+.group-split-page {
+  --group-scrollbar-space: 12px;
+}
+
+.group-people:has(> .group-person:nth-child(5)),
+.group-balances .group-results-list:has(> .group-results-row:nth-child(5)),
+.group-summary:not(.group-balances) .group-results-list:has(> .group-results-row:nth-child(6)),
+.group-amounts:has(> .group-amount:nth-child(7)) {
+  padding-right: var(--group-scrollbar-space);
+}
+
+/* Narrow cards show 2 amounts per line, so the amounts list scrolls from the
+   5th amount instead of the 7th. */
+@container group-card (max-width: 460px) {
+  .group-amounts:has(> .group-amount:nth-child(5)) {
+    padding-right: var(--group-scrollbar-space);
   }
 }

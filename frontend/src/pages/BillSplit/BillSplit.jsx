@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useParams } from "react-router";
 import RestartAltRounded from "@mui/icons-material/RestartAltRounded";
-import SaveRounded from "@mui/icons-material/SaveRounded";
 import Button from "../../components/common/Button";
 import useAuth from "../../hooks/useAuth";
 import API_BASE_URL from "../../config/api";
@@ -17,6 +16,17 @@ import {
   parseAmountToPaise,
 } from "../../utils/billCalculations";
 import "./BillSplit.css";
+
+const TITLE_PREFIX = "BillSplit";
+const TITLE_PATTERN = /^BillSplit\s*(\d+)$/i;
+
+// highest existing "BillSplit N" + 1 (not count + 1): after deleting #2 of
+// [1, 2, 3], count + 1 would hand out a duplicate "BillSplit 3".
+const getNextTitleNumber = (billSplits) =>
+  billSplits.reduce((highest, billSplit) => {
+    const match = TITLE_PATTERN.exec((billSplit.title ?? "").trim());
+    return match ? Math.max(highest, Number(match[1])) : highest;
+  }, 0) + 1;
 
 let idSequence = 0;
 const createId = (prefix) => {
@@ -35,29 +45,63 @@ const createExpense = (number) => ({
   amount: "",
 });
 
-const createParticipant = (name, isCreator = false) => ({
+// Same pattern as expenses: `name` is what the user typed ("" = still on the
+// default, which the input shows as a placeholder), `defaultName` is the
+// fallback label.
+const createParticipant = ({ name = "", defaultName, isCreator = false }) => ({
   id: isCreator ? "creator" : createId("participant"),
   name,
+  defaultName,
   isCreator,
 });
 
+const getParticipantName = (participant) =>
+  participant.name.trim() || participant.defaultName;
+
+// The payer row shows the logged-in user's name, or "Me" for guests.
+// Adjust the fields to match what your auth context returns.
+const getCreatorName = (user) =>
+  [user?.username, user?.name, user?.fullName]
+    .find((value) => typeof value === "string" && value.trim())
+    ?.trim() || "Me";
+
 const createInitialParticipants = () => [
-  createParticipant("Me", true),
+  createParticipant({ name: "Me", defaultName: "Me", isCreator: true }),
 ];
 
 function BillSplit() {
   const { billSplitId } = useParams();
   const { user } = useAuth();
+  const isLoggedIn = Boolean(user);
   const expenseSequence = useRef(1);
   const [expenses, setExpenses] = useState(() => [createExpense(1)]);
   const [participants, setParticipants] = useState(createInitialParticipants);
   const [mode, setMode] = useState("equal");
   const [manualShares, setManualShares] = useState({});
   const [resetKey, setResetKey] = useState(0);
+  const [title, setTitle] = useState("");
+  const [nextTitleNumber, setNextTitleNumber] = useState(1);
   const [saveMessage, setSaveMessage] = useState("");
   const [saveError, setSaveError] = useState("");
   const [loadError, setLoadError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+
+  // Empty `title` means "use the auto title". It is shown as a placeholder, so
+  // the async fetch below can never overwrite something the user already typed.
+  const defaultTitle = `${TITLE_PREFIX} ${isLoggedIn ? nextTitleNumber : 1}`;
+
+  // Everything outside the name inputs (results, shares, save payload) sees
+  // the effective name, so an untouched "Person 2" still counts as a name.
+  const creatorName = getCreatorName(user);
+  const namedParticipants = participants.map((participant) =>
+    participant.isCreator
+      ? { ...participant, name: creatorName, defaultName: creatorName }
+      : participant,
+  );
+  const resolvedParticipants = namedParticipants.map((participant) => ({
+    ...participant,
+    name: getParticipantName(participant),
+  }));
 
   const totalPaise = calculateExpenseTotal(expenses);
   const equalShares = calculateEqualShares(
@@ -65,7 +109,7 @@ function BillSplit() {
     totalPaise,
   );
   const customAllocation = calculateCustomShares(
-    participants,
+    resolvedParticipants,
     manualShares,
     totalPaise,
   );
@@ -74,16 +118,41 @@ function BillSplit() {
       expense.amount.trim() !== "" &&
       parseAmountToPaise(expense.amount) === null,
   );
-  const totalError =
-    hasInvalidExpense
-      ? "Fix invalid expense amounts before calculating shares."
-      : totalPaise <= 0
-        ? "Add at least one expense with a valid amount."
-        : null;
+  const totalError = hasInvalidExpense
+    ? "Fix invalid expense amounts before calculating shares."
+    : totalPaise <= 0
+      ? "Add at least one expense with a valid amount."
+      : null;
   const allocationValid =
-    !totalError &&
-    (mode === "equal" || customAllocation.isValid);
+    !totalError && (mode === "equal" || customAllocation.isValid);
   const shares = mode === "equal" ? equalShares : customAllocation.shares;
+
+  // NOTE: adjust the URL / response key to match what DashboardOverview uses
+  // to list the user's BillSplits.
+  const loadNextTitleNumber = useCallback(async () => {
+    if (!isLoggedIn) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/billsplits`, {
+        credentials: "include",
+      });
+      if (!response.ok) {
+        return;
+      }
+      const data = await response.json();
+      setNextTitleNumber(
+        getNextTitleNumber(Array.isArray(data.billSplits) ? data.billSplits : []),
+      );
+    } catch {
+      // Non-critical: keep the previous default title.
+    }
+  }, [isLoggedIn]);
+
+  useEffect(() => {
+    loadNextTitleNumber();
+  }, [loadNextTitleNumber]);
 
   useEffect(() => {
     if (!billSplitId) {
@@ -106,6 +175,7 @@ function BillSplit() {
         }
 
         expenseSequence.current = data.billSplit.expenses.length;
+        setTitle(data.billSplit.title ?? "");
         setExpenses(
           data.billSplit.expenses.map((expense, index) => ({
             id: `saved-expense-${expense._id || index}`,
@@ -115,7 +185,11 @@ function BillSplit() {
           })),
         );
         const loadedParticipants = data.billSplit.participants.map(
-          (participant) => createParticipant(participant.name),
+          (participant) =>
+            createParticipant({
+              name: participant.name,
+              defaultName: participant.name,
+            }),
         );
         setParticipants(loadedParticipants);
         setMode(data.billSplit.splitMode);
@@ -151,10 +225,11 @@ function BillSplit() {
     );
   };
 
+  // New items are prepended so they appear right under the section header.
   const handleAddExpense = () => {
     const nextNumber = expenseSequence.current + 1;
     expenseSequence.current = nextNumber;
-    setExpenses((current) => [...current, createExpense(nextNumber)]);
+    setExpenses((current) => [createExpense(nextNumber), ...current]);
   };
 
   const handleRemoveExpense = (expenseId) => {
@@ -164,7 +239,7 @@ function BillSplit() {
   };
 
   const handleAddParticipant = () => {
-    const existingNumbers = participants
+    const existingNumbers = resolvedParticipants
       .map((participant) => participant.name.match(/^Person (\d+)$/i))
       .filter(Boolean)
       .map((match) => Number(match[1]));
@@ -173,10 +248,9 @@ function BillSplit() {
       : 1;
 
     setParticipants((current) => [
+      createParticipant({ defaultName: `Person ${nextNumber}` }),
       ...current,
-      createParticipant(`Person ${nextNumber}`),
     ]);
-    return null;
   };
 
   const handleRemoveParticipant = (participantId) => {
@@ -218,6 +292,7 @@ function BillSplit() {
     setParticipants(createInitialParticipants());
     setMode("equal");
     setManualShares({});
+    setTitle("");
     setResetKey((current) => current + 1);
     setSaveMessage("");
     setSaveError("");
@@ -227,8 +302,8 @@ function BillSplit() {
     if (!user) {
       return;
     }
-    if (!allocationValid || participants.some((participant) => !participant.name.trim())) {
-      setSaveError("Complete the BillSplit with valid amounts and participant names before saving.");
+    if (!allocationValid) {
+      setSaveError("Complete the BillSplit with valid amounts before saving.");
       return;
     }
 
@@ -241,15 +316,15 @@ function BillSplit() {
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
-          title: `BillSplit - ${new Date().toLocaleDateString("en-IN")}`,
+          title: title.trim() || defaultTitle,
           splitMode: mode,
           totalPaise,
           expenses: expenses.map((expense) => ({
             description: expense.description.trim() || expense.defaultDescription,
             amountPaise: parseAmountToPaise(expense.amount),
           })),
-          participants: participants.map((participant) => ({
-            name: participant.name.trim(),
+          participants: resolvedParticipants.map((participant) => ({
+            name: participant.name,
             sharePaise:
               shares.find((share) => share.participantId === participant.id)
                 ?.amountPaise ?? 0,
@@ -261,6 +336,7 @@ function BillSplit() {
         throw new Error(data.message || "Unable to save this BillSplit.");
       }
       setSaveMessage("BillSplit saved. You can reopen it from your dashboard.");
+      loadNextTitleNumber();
     } catch (error) {
       setSaveError(error.message);
     } finally {
@@ -269,76 +345,74 @@ function BillSplit() {
   };
 
   return (
-    <>
-      <main className="bill-split-page">
-        <header className="bill-split-intro container">
-          <div>
-            {/* <p className="bill-split-intro__eyebrow">BillSplit</p> */}
-            <h1>Split a bill. Keep it simple.</h1>
-            <p>
-              Add the expenses, add your people, and let Cashplit do the math.
-              No sign-up, no app install required.
-            </p>
-          </div>
+    <main className="bill-split-page">
+      <header className="bill-split-intro container">
+        <div className="bill-split-intro__text">
+          <h1>Split a bill. Keep it simple.</h1>
+          <p>
+            Add the expenses, add your people, and let Cashplit do the math.
+            No sign-up, no app install required.
+          </p>
+        </div>
+        <span className="bill-split-intro__reset">
           <Button variant="outline" onClick={handleReset}>
             <RestartAltRounded />
             Reset
           </Button>
-        </header>
+        </span>
+      </header>
 
-        <div className="bill-split-layout container">
-          <div className="bill-split-column">
-            <Expenses
-              expenses={expenses}
-              onAddExpense={handleAddExpense}
-              onChange={handleExpenseChange}
-              onRemove={handleRemoveExpense}
-            />
-            <Participants
-              key={resetKey}
-              participants={participants}
-              mode={mode}
-              manualShares={manualShares}
-              customAllocation={customAllocation}
-              equalShares={equalShares}
-              onAddParticipant={handleAddParticipant}
-              onRemoveParticipant={handleRemoveParticipant}
-              onNameChange={handleNameChange}
-              onCustomShareChange={handleCustomShareChange}
-            />
-          </div>
+      {loadError && (
+        <p className="bill-split-error container" role="alert">
+          {loadError}
+        </p>
+      )}
 
-          <div className="bill-split-column bill-split-column--results">
-            <SplitMode mode={mode} onModeChange={setMode} />
-            <SplitResults
-              participants={participants}
-              totalPaise={totalPaise}
-              shares={shares}
-              allocationValid={allocationValid}
-              customAllocation={customAllocation}
-              totalError={totalError}
-            />
-          </div>
+      <div className="bill-split-layout container">
+        <div className="bill-split-column bill-split-column--summary">
+          <SplitResults
+            participants={resolvedParticipants}
+            mode={mode}
+            totalPaise={totalPaise}
+            shares={shares}
+            allocationValid={allocationValid}
+            customAllocation={customAllocation}
+            totalError={totalError}
+            title={title}
+            defaultTitle={defaultTitle}
+            onTitleChange={setTitle}
+            onReset={handleReset}
+            canSave={isLoggedIn}
+            isSaving={isSaving}
+            onSave={handleSaveBillSplit}
+            saveMessage={saveMessage}
+            saveError={saveError}
+          />
+          <SplitMode mode={mode} onModeChange={setMode} />
         </div>
-        <div className="bill-save-area">
-          {user ? (
-            <Button onClick={handleSaveBillSplit} disabled={isSaving}>
-              <SaveRounded />
-              {isSaving ? "Saving..." : "Save BillSplit"}
-            </Button>
-          ) : (
-            <p>
-              Want to save this BillSplit?{" "}
-              <Link to="/login">Log in</Link> or{" "}
-              <Link to="/signup">create an account</Link>.
-            </p>
-          )}
-          {loadError && <p className="bill-save-message bill-save-message--error">{loadError}</p>}
-          {saveError && <p className="bill-save-message bill-save-message--error">{saveError}</p>}
-          {saveMessage && <p className="bill-save-message bill-save-message--success">{saveMessage}</p>}
+
+        <div className="bill-split-column">
+          <Expenses
+            expenses={expenses}
+            onAddExpense={handleAddExpense}
+            onChange={handleExpenseChange}
+            onRemove={handleRemoveExpense}
+          />
+          <Participants
+            key={resetKey}
+            participants={namedParticipants}
+            mode={mode}
+            manualShares={manualShares}
+            customAllocation={customAllocation}
+            equalShares={equalShares}
+            onAddParticipant={handleAddParticipant}
+            onRemoveParticipant={handleRemoveParticipant}
+            onNameChange={handleNameChange}
+            onCustomShareChange={handleCustomShareChange}
+          />
         </div>
-      </main>
-    </>
+      </div>
+    </main>
   );
 }
 
