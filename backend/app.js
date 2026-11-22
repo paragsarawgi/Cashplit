@@ -16,7 +16,7 @@ import cors from 'cors';
 const app = express();
 // configure CORS to allow requests from the frontend
 app.use(cors({
-    origin: 'http://localhost:5173', // replace with your frontend URL
+    origin: process.env.FRONTEND_URL || 'http://localhost:5173', // replace with your frontend URL
     credentials: true
 }));
 // middleware to parse JSON request bodies
