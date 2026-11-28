@@ -3,12 +3,16 @@ import { useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router";
 import API_BASE_URL from "../config/api.js";
 import useAuth from "../hooks/useAuth";
+import useButtonFeedback from "../hooks/useButtonFeedback";
 import Button from "../components/common/Button";
 import PublicNavbar from "../components/layouts/PublicNavbar";
+import CheckCircleRounded from "@mui/icons-material/CheckCircleRounded";
+import CloseRounded from "@mui/icons-material/CloseRounded";
 import "./Auth.css";
 
 function Login() {
   const { setUser } = useAuth();
+  const { feedback, isProcessing, run } = useButtonFeedback();
   const [formData, setFormData] = useState({
     identifier: "",
     password: "",
@@ -16,8 +20,6 @@ function Login() {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [serverError, setServerError] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -28,7 +30,6 @@ function Login() {
       [name]: type === "checkbox" ? checked : value,
     }));
     setErrors((current) => ({ ...current, [name]: "" }));
-    setServerError("");
   };
 
   const handleSubmit = async (event) => {
@@ -41,11 +42,9 @@ function Login() {
       nextErrors.password = "Enter your password.";
     }
     setErrors(nextErrors);
-    setServerError("");
     if (Object.keys(nextErrors).length > 0) return;
 
-    try {
-      setIsSubmitting(true);
+    await run(async () => {
       const response = await fetch(`${API_BASE_URL}/login`, {
         method: "POST",
         credentials: "include",
@@ -53,10 +52,11 @@ function Login() {
         body: JSON.stringify({
           identifier: formData.identifier.trim(),
           password: formData.password,
+          rememberMe: formData.rememberMe,
         }),
       });
       const responseText = await response.text();
-      let data = {};
+      let data;
       try {
         data = responseText ? JSON.parse(responseText) : {};
       } catch {
@@ -74,13 +74,7 @@ function Login() {
           : "/dashboard";
 
       navigate(safeReturnTo, { replace: true });
-    } catch (error) {
-      setServerError(
-        error.message || "Unable to connect to the server. Please try again."
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
+    });
   };
 
   return (
@@ -168,15 +162,23 @@ function Login() {
                 <Button
                   className="auth-submit"
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isProcessing}
                 >
-                  {isSubmitting ? "Logging in..." : "Log in"}
+                  {feedback ? (
+                    <>
+                      {feedback.type === "error" ? (
+                        <CloseRounded />
+                      ) : (
+                        <CheckCircleRounded />
+                      )}
+                      {feedback.message}
+                    </>
+                  ) : isProcessing ? (
+                    "Logging in..."
+                  ) : (
+                    "Log in"
+                  )}
                 </Button>
-                {serverError && (
-                  <p className="auth-error" role="alert">
-                    {serverError}
-                  </p>
-                )}
               </form>
               <p className="auth-switch">
                 Don&apos;t have an account?{" "}

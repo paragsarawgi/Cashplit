@@ -5,6 +5,7 @@ import ReceiptLongRounded from "@mui/icons-material/ReceiptLongRounded";
 import AddRounded from "@mui/icons-material/AddRounded";
 import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
 import AccessTimeRounded from "@mui/icons-material/AccessTimeRounded";
+import CloseRounded from "@mui/icons-material/CloseRounded";
 import { Link } from "react-router";
 import { formatCurrency } from "../../utils/billCalculations";
 import API_BASE_URL from "../../config/api";
@@ -148,6 +149,7 @@ function DashboardOverview({ dashboard }) {
   const [records, setRecords] = useState(dashboard);
   const [deleteError, setDeleteError] = useState("");
   const [deletingId, setDeletingId] = useState(null);
+  const [confirmDelete, setConfirmDelete] = useState(null); // { type, record }
 
   useEffect(() => {
     setRecords(dashboard);
@@ -204,17 +206,15 @@ function DashboardOverview({ dashboard }) {
 
   const [featuredActivity, ...otherActivities] = recentActivities;
 
-  const handleDelete = async (type, record) => {
-    const config = activityConfig[type];
-    if (
-      !window.confirm(
-        `Are you sure you want to delete "${config.getTitle(record)}"? This action cannot be undone.`
-      )
-    ) return;
+  const handleDelete = (type, record) => {
+    setConfirmDelete({ type, record });
+    setDeleteError("");
+  };
 
+  const handleConfirmDelete = async () => {
+    const { type, record } = confirmDelete;
     const resourcePaths = { billSplits: "billsplits", groups: "groups", trips: "trips" };
     setDeletingId(record._id);
-    setDeleteError("");
     try {
       const response = await fetch(
         `${API_BASE_URL}/api/${resourcePaths[type]}/${record._id}`,
@@ -226,8 +226,10 @@ function DashboardOverview({ dashboard }) {
         ...previous,
         [type]: previous[type].filter((item) => item._id !== record._id),
       }));
+      setConfirmDelete(null);
     } catch (error) {
       setDeleteError(error.message);
+      setConfirmDelete(null);
     } finally {
       setDeletingId(null);
     }
@@ -316,6 +318,60 @@ function DashboardOverview({ dashboard }) {
       </section>
 
       {deleteError && <p className="dashboard-feedback dashboard-feedback--error" role="alert">{deleteError}</p>}
+
+      {confirmDelete && (
+        <div
+          className="trip-modal-backdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setConfirmDelete(null);
+          }}
+        >
+          <section
+            className="trip-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-delete-title"
+          >
+            <div className="trip-card-header">
+              <div className="trip-card-header-left">
+                <div className="trip-card-titles">
+                  <h2 id="confirm-delete-title">Delete Split?</h2>
+                  <p>
+                    Are you sure you want to delete{" "}
+                    <strong>{activityConfig[confirmDelete.type].getTitle(confirmDelete.record)}</strong>?
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="trip-icon-btn"
+                onClick={() => setConfirmDelete(null)}
+                aria-label="Close"
+              >
+                <CloseRounded />
+              </button>
+            </div>
+            <div className="trip-modal-actions">
+              <button
+                type="button"
+                className="trip-btn"
+                onClick={() => setConfirmDelete(null)}
+                disabled={deletingId === confirmDelete.record._id}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="trip-btn trip-btn-danger"
+                onClick={handleConfirmDelete}
+                disabled={deletingId === confirmDelete.record._id}
+              >
+                Delete
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
 
       {sections.map(({ key, title, description, icon: Icon, records: sectionRecords, empty, action }) => (
         <section className="overview-section" key={key}>

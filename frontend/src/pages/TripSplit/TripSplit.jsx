@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router";
 import AddRounded from "@mui/icons-material/AddRounded";
 import ArrowBackRounded from "@mui/icons-material/ArrowBackRounded";
 import ArrowForwardRounded from "@mui/icons-material/ArrowForwardRounded";
+import CheckCircleRounded from "@mui/icons-material/CheckCircleRounded";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import ContentCopyRounded from "@mui/icons-material/ContentCopyRounded";
 import DeleteOutlineRounded from "@mui/icons-material/DeleteOutlineRounded";
@@ -13,6 +14,8 @@ import ReceiptLongRounded from "@mui/icons-material/ReceiptLongRounded";
 import SettingsRounded from "@mui/icons-material/SettingsRounded";
 import API_BASE_URL from "../../config/api";
 import useAuth from "../../hooks/useAuth";
+import useButtonFeedback from "../../hooks/useButtonFeedback";
+import TripSplitShareSave from "../../components/TripSplitShareSave";
 import "./TripSplit.css";
 
 const request = async (path, options = {}) => {
@@ -316,8 +319,23 @@ function TripSplit() {
   const [settingsOpen, setSettingsOpen] = useState(
     new URLSearchParams(location.search).get("settings") === "1"
   );
+  const [removeMemberConfirm, setRemoveMemberConfirm] = useState(null); // { memberId, memberName }
+  const [removingMemberId, setRemovingMemberId] = useState(null);
+  const [deleteTripConfirm, setDeleteTripConfirm] = useState(false);
+  const [deleteExpenseConfirm, setDeleteExpenseConfirm] = useState(null); // { expenseId, description }
+  const [deleteTargetTripId, setDeleteTargetTripId] = useState(null);
+  const [deletingTrip, setDeletingTrip] = useState(false);
+  const [deletingExpenseId, setDeletingExpenseId] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
 
   const [createForm, setCreateForm] = useState({ name: "", description: "" });
+  const { feedback: copyLinkFeedback, run: runCopyLink } = useButtonFeedback();
+  const { feedback: copyCodeFeedback, run: runCopyCode } = useButtonFeedback();
+  const {
+    feedback: addExpenseFeedback,
+    isProcessing: addingExpense,
+    run: runAddExpense,
+  } = useButtonFeedback();
   const [settings, setSettings] = useState({
     name: "",
     description: "",
@@ -447,13 +465,42 @@ function TripSplit() {
     }
   };
 
-  const deleteTrip = async () => {
-    if (!window.confirm("Delete this TripSplit and its access list?")) return;
+  const handleRemoveMember = async (memberId) => {
+    setRemoveMemberConfirm(null);
+    setRemovingMemberId(memberId);
     try {
-      await request(`/api/trips/${tripId}`, { method: "DELETE" });
-      navigate("/tripsplit");
+      await request(`/api/trips/${tripId}/members/${memberId}`, {
+        method: "DELETE",
+      });
+      setNotice("Member removed and expenses recalculated.");
+      await load();
     } catch (err) {
       setError(err.message);
+    } finally {
+      setRemovingMemberId(null);
+    }
+  };
+
+  const deleteTrip = async (targetTripId) => {
+    setDeleteTargetTripId(targetTripId);
+    setDeleteTripConfirm(true);
+    setDeleteError("");
+  };
+
+  const handleConfirmDeleteTrip = async () => {
+    const targetId = deleteTargetTripId || tripId;
+    setDeleteTargetTripId(null);
+    setDeleteTripConfirm(false);
+    setDeletingTrip(true);
+    setDeleteError("");
+    try {
+      await request(`/api/trips/${targetId}`, { method: "DELETE" });
+      navigate("/tripsplit");
+    } catch (err) {
+      setDeleteError(err.message);
+      setDeleteTripConfirm(true);
+    } finally {
+      setDeletingTrip(false);
     }
   };
 
@@ -463,7 +510,7 @@ function TripSplit() {
       .filter((m) => !expenseForm.participants.includes(m._id))
       .map((m) => m._id);
 
-    try {
+    await runAddExpense(async () => {
       await request(`/api/groups/${tripId}/expenses`, {
         method: "POST",
         body: JSON.stringify({
@@ -482,15 +529,23 @@ function TripSplit() {
         amount: "",
         category: "",
       }));
-      setNotice("Expense added.");
-      load();
-    } catch (err) {
-      setError(err.message);
-    }
+      await load();
+    }, {
+      successMessage: "Expense added!",
+      errorMessage: "Failed to add expense.",
+    });
   };
 
   const deleteExpense = async (expenseId, description) => {
-    if (!window.confirm(`Delete expense "${description}"?`)) return;
+    setDeleteExpenseConfirm({ expenseId, description });
+    setDeleteError("");
+  };
+
+  const handleConfirmDeleteExpense = async () => {
+    const { expenseId, description } = deleteExpenseConfirm || {};
+    setDeleteExpenseConfirm(null);
+    setDeletingExpenseId(expenseId);
+    setDeleteError("");
     try {
       await request(`/api/groups/${tripId}/expenses/${expenseId}`, {
         method: "DELETE",
@@ -498,14 +553,25 @@ function TripSplit() {
       setNotice("Expense deleted.");
       await load();
     } catch (err) {
-      setError(err.message);
+      setDeleteError(err.message);
+      setDeleteExpenseConfirm({ expenseId, description });
+    } finally {
+      setDeletingExpenseId(null);
     }
   };
 
-  const copyText = async (value, label) => {
-    if (!value) return;
-    await navigator.clipboard.writeText(value);
-    setNotice(`${label} copied to clipboard.`);
+  const copyLink = async () => {
+    if (!invite?.invitationUrl) return;
+    await runCopyLink(async () => {
+      await navigator.clipboard.writeText(invite.invitationUrl);
+    }, { successMessage: "Invite link copied!" });
+  };
+
+  const copyCode = async () => {
+    if (!invite?.joinCode) return;
+    await runCopyCode(async () => {
+      await navigator.clipboard.writeText(invite.joinCode);
+    }, { successMessage: "Invite code copied!" });
   };
 
   if (!user && tripId) {
@@ -677,39 +743,6 @@ function TripSplit() {
                         </span>
                       </span>
                     </Link>
-
-                    {item.role === "admin" && (
-                      <div className="trip-row-actions">
-                        <Link
-                          to={`/tripsplit/${item._id}?settings=1`}
-                          className="trip-icon-btn"
-                          title="Settings"
-                          aria-label={`Settings for ${item.name}`}
-                        >
-                          <SettingsRounded />
-                        </Link>
-                        <button
-                          type="button"
-                          className="trip-icon-btn trip-icon-btn-danger"
-                          title="Delete"
-                          aria-label={`Delete ${item.name}`}
-                          onClick={async () => {
-                            if (window.confirm(`Delete ${item.name}?`)) {
-                              try {
-                                await request(`/api/trips/${item._id}`, {
-                                  method: "DELETE",
-                                });
-                                load();
-                              } catch (err) {
-                                setError(err.message);
-                              }
-                            }
-                          }}
-                        >
-                          <DeleteOutlineRounded />
-                        </button>
-                      </div>
-                    )}
                   </article>
                 ))}
               </div>
@@ -799,6 +832,10 @@ function TripSplit() {
   const dynamicBalances = computeDynamicBalances(trip.members, expenses);
   const settlements = dynamicBalances.suggestedSettlements;
 
+  // The summary card is shown as soon as there is anything to summarise, so
+  // Copy / Share as PNG / Save stay available even when everyone is settled.
+  const showSummary = expenses.length > 0;
+
   const memberSummaries = trip.members.map((member) => {
     const memberId = String(member._id);
     const memberExpenses = expenses.filter(
@@ -878,10 +915,10 @@ function TripSplit() {
 
       <div
         className={`trip-top-split-grid ${
-          settlements.length > 0 ? "has-settlements" : "no-settlements"
+          showSummary ? "has-settlements" : "no-settlements"
         }`}
       >
-        {settlements.length > 0 && (
+        {showSummary && (
           <section className="trip-featured-card trip-settlement-top">
             <div className="trip-featured-circle" aria-hidden="true" />
             <div className="trip-card-header">
@@ -889,37 +926,64 @@ function TripSplit() {
                 <div className="trip-card-titles">
                   <h2>Settlements</h2>
                   <p>
-                    {settlements.length}{" "}
-                    {settlements.length === 1 ? "transfer" : "transfers"} to
-                    settle all balances
+                    {settlements.length === 0
+                      ? "Everyone is settled up"
+                      : `${settlements.length} ${
+                          settlements.length === 1 ? "transfer" : "transfers"
+                        } to settle all balances`}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="trip-settlement-list">
-              {settlements.map((settlement) => (
-                <div
-                  className="trip-settlement-row"
-                  key={`${settlement.from}-${settlement.to}`}
-                >
-                  <span className="trip-settlement-parties">
-                    <strong
-                      className="trip-ellipsis"
-                      title={settlement.fromName}
-                    >
-                      {settlement.fromName}
+            {settlements.length > 0 ? (
+              <div className="trip-settlement-list">
+                {settlements.map((settlement) => (
+                  <div
+                    className="trip-settlement-row"
+                    key={`${settlement.from}-${settlement.to}`}
+                  >
+                    <span className="trip-settlement-parties">
+                      <strong
+                        className="trip-ellipsis"
+                        title={settlement.fromName}
+                      >
+                        {settlement.fromName}
+                      </strong>
+                      <ArrowForwardRounded />
+                      <strong
+                        className="trip-ellipsis"
+                        title={settlement.toName}
+                      >
+                        {settlement.toName}
+                      </strong>
+                    </span>
+                    <strong className="trip-settlement-amount">
+                      {money(settlement.amountPaise)}
                     </strong>
-                    <ArrowForwardRounded />
-                    <strong className="trip-ellipsis" title={settlement.toName}>
-                      {settlement.toName}
-                    </strong>
-                  </span>
-                  <strong className="trip-settlement-amount">
-                    {money(settlement.amountPaise)}
-                  </strong>
-                </div>
-              ))}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="trip-settlement-status" role="status">
+                No payments needed right now.
+              </p>
+            )}
+
+            {/* Copy summary / Share as PNG / Save: same slot as GroupSplit's
+                summary footer */}
+            <div className="trip-summary-footer">
+              <TripSplitShareSave
+                tripName={trip.name}
+                totalPaise={totalExpensePaise}
+                members={memberSummaries.map(
+                  ({ member, totalPaidPaise }) => ({
+                    name: member.name,
+                    totalPaidPaise,
+                  }),
+                )}
+                settlements={settlements}
+              />
             </div>
           </section>
         )}
@@ -969,20 +1033,38 @@ function TripSplit() {
                     <button
                       type="button"
                       className="trip-btn trip-btn-secondary"
-                      onClick={() => copyText(invite.joinCode, "Invite code")}
+                      onClick={copyCode}
+                      disabled={Boolean(copyCodeFeedback)}
                     >
-                      <ContentCopyRounded /> Copy code
+                      {copyCodeFeedback ? (
+                        <>
+                          <CheckCircleRounded />
+                          {copyCodeFeedback.message}
+                        </>
+                      ) : (
+                        <>
+                          <ContentCopyRounded /> Copy code
+                        </>
+                      )}
                     </button>
                   )}
                   {invite.invitationUrl && (
                     <button
                       type="button"
                       className="trip-btn trip-btn-primary"
-                      onClick={() =>
-                        copyText(invite.invitationUrl, "Invite link")
-                      }
+                      onClick={copyLink}
+                      disabled={Boolean(copyLinkFeedback)}
                     >
-                      <LinkRounded /> Copy link
+                      {copyLinkFeedback ? (
+                        <>
+                          <CheckCircleRounded />
+                          {copyLinkFeedback.message}
+                        </>
+                      ) : (
+                        <>
+                          <LinkRounded /> Copy link
+                        </>
+                      )}
                     </button>
                   )}
                 </div>
@@ -1086,8 +1168,21 @@ function TripSplit() {
               </div>
             </div>
 
-            <button className="trip-btn trip-btn-primary" type="submit">
-              <AddRounded /> Add expense
+            <button className="trip-btn trip-btn-primary" type="submit" disabled={addingExpense}>
+              {addExpenseFeedback ? (
+                <>
+                  {addExpenseFeedback.type === "error" ? <CloseRounded /> : <CheckCircleRounded />}
+                  {addExpenseFeedback.message}
+                </>
+              ) : addingExpense ? (
+                <>
+                  <AddRounded /> Adding...
+                </>
+              ) : (
+                <>
+                  <AddRounded /> Add expense
+                </>
+              )}
             </button>
           </form>
         </section>
@@ -1128,17 +1223,13 @@ function TripSplit() {
                     className="trip-icon-btn trip-icon-btn-danger"
                     title={`Remove ${member.name}`}
                     aria-label={`Remove ${member.name}`}
-                    onClick={async () => {
-                      try {
-                        await request(
-                          `/api/trips/${tripId}/members/${member._id}`,
-                          { method: "DELETE" }
-                        );
-                        load();
-                      } catch (err) {
-                        setError(err.message);
-                      }
-                    }}
+                    onClick={() =>
+                      setRemoveMemberConfirm({
+                        memberId: member._id,
+                        memberName: member.name,
+                      })
+                    }
+                    disabled={removingMemberId === member._id}
                   >
                     <CloseRounded />
                   </button>
@@ -1148,6 +1239,63 @@ function TripSplit() {
           </div>
         </section>
       </div>
+
+      {removeMemberConfirm && (
+        <div
+          className="trip-modal-backdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setRemoveMemberConfirm(null);
+          }}
+        >
+          <section
+            className="trip-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="remove-member-title"
+          >
+            <div className="trip-card-header">
+              <div className="trip-card-header-left">
+                <div className="trip-card-titles">
+                  <h2 id="remove-member-title">
+                    Remove {removeMemberConfirm.memberName}?
+                  </h2>
+                  <p>
+                    {removeMemberConfirm.memberName}'s expenses will be alloted to you.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="trip-icon-btn"
+                onClick={() => setRemoveMemberConfirm(null)}
+                aria-label="Close"
+              >
+                <CloseRounded />
+              </button>
+            </div>
+            <div className="trip-modal-actions">
+              <button
+                type="button"
+                className="trip-btn"
+                onClick={() => setRemoveMemberConfirm(null)}
+                disabled={removingMemberId === removeMemberConfirm.memberId}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="trip-btn trip-btn-danger"
+                onClick={() =>
+                  handleRemoveMember(removeMemberConfirm.memberId)
+                }
+                disabled={removingMemberId === removeMemberConfirm.memberId}
+              >
+                Remove
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
 
       <section className="trip-card">
         <div className="trip-card-header">
@@ -1383,7 +1531,7 @@ function TripSplit() {
                 <button
                   type="button"
                   className="trip-btn trip-btn-danger"
-                  onClick={deleteTrip}
+                  onClick={() => deleteTrip(tripId)}
                 >
                   Delete TripSplit
                 </button>
@@ -1392,6 +1540,128 @@ function TripSplit() {
           </section>
         </div>
       )}
+      {deleteError && (
+        <div className="trip-banner-error" role="alert">{deleteError}</div>
+      )}
+
+      {deleteTripConfirm && (
+        <div
+          className="trip-modal-backdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setDeleteTripConfirm(false);
+          }}
+        >
+          <section
+            className="trip-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-delete-trip-title"
+          >
+            <div className="trip-card-header">
+              <div className="trip-card-header-left">
+                <div className="trip-card-titles">
+                  <h2 id="confirm-delete-trip-title">Delete Trip?</h2>
+                  <p>
+                    Are you sure you want to delete <strong>
+                      {deleteTargetTripId
+                        ? trips.find((t) => String(t._id) === String(deleteTargetTripId))?.name || trip?.name
+                        : trip?.name
+                    }</strong>
+                    ? This will remove the trip and its access list permanently.
+                    This action cannot be undone.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="trip-icon-btn"
+                onClick={() => setDeleteTripConfirm(false)}
+                aria-label="Close"
+              >
+                <CloseRounded />
+              </button>
+            </div>
+            <div className="trip-modal-actions">
+              <button
+                type="button"
+                className="trip-btn"
+                onClick={() => setDeleteTripConfirm(false)}
+                disabled={deletingTrip}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="trip-btn trip-btn-danger"
+                onClick={handleConfirmDeleteTrip}
+                disabled={deletingTrip}
+              >
+                {deletingTrip ? "Deleting..." : "Delete Trip"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {deleteExpenseConfirm && (
+        <div
+          className="trip-modal-backdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setDeleteExpenseConfirm(null);
+          }}
+        >
+          <section
+            className="trip-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-delete-expense-title"
+          >
+            <div className="trip-card-header">
+              <div className="trip-card-header-left">
+                <div className="trip-card-titles">
+                  <h2 id="confirm-delete-expense-title">Delete Expense?</h2>
+                  <p>
+                    Are you sure you want to delete{" "}
+                    <strong>
+                      {deleteExpenseConfirm?.description || "this expense"}
+                    </strong>
+                    ? This action cannot be undone.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="trip-icon-btn"
+                onClick={() => setDeleteExpenseConfirm(null)}
+                aria-label="Close"
+              >
+                <CloseRounded />
+              </button>
+            </div>
+            <div className="trip-modal-actions">
+              <button
+                type="button"
+                className="trip-btn"
+                onClick={() => setDeleteExpenseConfirm(null)}
+                disabled={deletingExpenseId === deleteExpenseConfirm?.expenseId}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="trip-btn trip-btn-danger"
+                onClick={handleConfirmDeleteExpense}
+                disabled={deletingExpenseId === deleteExpenseConfirm?.expenseId}
+              >
+                {deletingExpenseId === deleteExpenseConfirm?.expenseId
+                  ? "Deleting..."
+                  : "Delete Expense"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
     </main>
   );
 }

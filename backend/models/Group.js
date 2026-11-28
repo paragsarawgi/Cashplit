@@ -16,6 +16,10 @@ const memberSchema = new mongoose.Schema({
         enum: ["admin", "member"],
         default: "member",
     },
+    isDeleted: {
+        type: Boolean,
+        default: false,
+    },
 });
 // Main Group schema
 const groupSchema = new mongoose.Schema({
@@ -68,7 +72,7 @@ groupSchema.pre("validate", function () {
                 "GroupSplit participants cannot reference User accounts."
             );
         }
-        if (this.type === "trip" && !member.user) {
+        if (this.type === "trip" && !member.user && !member.isDeleted) {
             this.invalidate(
                 `members.${index}.user`,
                 "TripSplit participants must reference a registered User."

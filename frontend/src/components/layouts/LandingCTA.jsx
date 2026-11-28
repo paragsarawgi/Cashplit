@@ -10,8 +10,7 @@ const LandingCTA = () => {
         </h2>
 
         <p className="landing-cta__description">
-          Join thousands of roommates, travel crews, and dinner groups
-          keeping finances square without the awkward reminders.
+          Make splitting expenses with friends and family a breeze. Sign up for free and start managing your shared expenses today!
         </p>
 
         <div className="landing-cta__actions">

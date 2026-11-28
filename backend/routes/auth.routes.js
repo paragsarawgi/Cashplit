@@ -1,6 +1,7 @@
 import express from "express";
 import passport from "passport";
 import { registerUser, loginUser, logoutUser, getCurrentUser } from "../controllers/auth.controller.js";
+import { deleteAccount } from "../controllers/account.controller.js";
 import isAuthenticated from "../middlewares/isAuthenticated.js";
 
 // router set up
@@ -14,4 +15,6 @@ router.post("/login", passport.authenticate("local"), loginUser);
 router.get("/me", isAuthenticated, getCurrentUser);
 // Logout route
 router.post("/logout", logoutUser);
+// Delete account route
+router.delete("/api/auth/account", isAuthenticated, deleteAccount);
 export default router;

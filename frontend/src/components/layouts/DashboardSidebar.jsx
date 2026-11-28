@@ -38,9 +38,9 @@ function DashboardSidebar() {
 
   const navigationLinks = [
     { to: "/dashboard", label: "Dashboard", Icon: DashboardRounded, end: true },
-    { to: "/billsplit", label: "BillSplit", Icon: ReceiptLongRounded },
     { to: "/groupsplit", label: "GroupSplit", Icon: GroupsRounded },
     { to: "/tripsplit", label: "TripSplit", Icon: FlightTakeoffRounded },
+    { to: "/billsplit", label: "BillSplit", Icon: ReceiptLongRounded },
   ];
 
   return (

@@ -3,6 +3,7 @@ import PaymentsRounded from "@mui/icons-material/PaymentsRounded";
 import RestartAltRounded from "@mui/icons-material/RestartAltRounded";
 import SaveRounded from "@mui/icons-material/SaveRounded";
 import { formatCurrency } from "../../utils/billCalculations";
+import BillSplitShareSave from "../../components/BillSplitShareSave";
 
 // Keep in sync with the maxlength on the BillSplit schema's title field.
 const TITLE_MAX_LENGTH = 80;
@@ -146,6 +147,16 @@ function SplitResults({
       </div>
 
       <div className="bill-summary__footer">
+        {allocationValid && (
+          <BillSplitShareSave
+            title={title}
+            defaultTitle={defaultTitle}
+            totalPaise={totalPaise}
+            participants={participants}
+            shares={shares}
+            allocationValid={allocationValid}
+          />
+        )}
         {canSave ? (
           <button
             className="bill-button bill-button--light"

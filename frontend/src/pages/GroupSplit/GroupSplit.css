@@ -71,6 +71,16 @@
   .group-split-layout {
     grid-template-columns: minmax(320px, 0.9fr) minmax(0, 1.1fr);
   }
+
+  .group-split-column--summary > .group-summary .group-results-list {
+    max-height: max(180px, calc(var(--expenses-card-height, 560px) - 370px));
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .group-balances {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Sticky lives on the column (the grid item), and only when the column fits
@@ -629,9 +639,9 @@
   font-weight: 700;
 }
 
-/* ---------- Balances card (green, below Expenses, larger type) ---------- */
+/* ---------- Balances card (TripSplit-inspired square cards) ---------- */
 .group-balances .group-card__title {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.2px;
 }
@@ -640,31 +650,156 @@
   font-size: 13px;
 }
 
-.group-balances .group-summary__status,
-.group-balances .group-results-list {
-  margin-top: 0;
-}
-
-/* The list is part of the page here, not a sticky card: no inner scroll. */
-.group-balances .group-results-list {
-  max-height: none;
-  padding-right: 0;
-}
-
-.group-balances .group-results-row {
-  padding: 16px 0;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.group-balances .group-results-row small {
+.group-balances__empty {
+  margin: 0;
+  color: var(--color-text-secondary);
   font-size: 13px;
-  font-weight: 400;
-  white-space: normal;
 }
 
-.group-balances .group-results-row strong {
-  font-size: 19px;
+.group-balances-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 12px;
+}
+
+.group-balance-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  aspect-ratio: 1 / 1;
+  padding: 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-background);
+}
+
+.group-balance-card__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.group-balance-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background-color: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.group-balance-card__name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.group-balance-card__mid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.group-balance-card__paid {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.group-balance-card__paid strong {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.group-balance-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0;
+  background: transparent;
+}
+
+.group-balance-pill__label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.group-balance-pill strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.group-balance-pill.is-credit {
+  color: var(--color-primary-dark);
+}
+
+.group-balance-pill.is-debt {
+  color: #DC2626;
+}
+
+.group-balance-pill.is-settled {
+  color: var(--color-text-secondary);
+}
+
+.group-balance-card__transfers {
+  display: grid;
+  gap: 4px;
+  max-height: 54px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.group-balance-transfer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 1.3;
+  min-width: 0;
+}
+
+.group-balance-transfer span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+}
+
+.group-balance-transfer strong {
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.group-balance-transfer.is-outgoing strong {
+  color: #DC2626;
+}
+
+.group-balance-transfer.is-incoming strong {
+  color: var(--color-primary-dark);
+}
+
+@media (max-width: 480px) {
+  .group-balances-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* ---------- Summary footer ---------- */

@@ -1,27 +1,28 @@
-
 /* =========================================
    AUTHENTICATION LAYOUT
-========================================= */
+   ========================================= */
 
 .auth-layout {
-  min-height: 100vh;
-  min-height: 100svh;
+  height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   background-color: var(--color-background);
 }
 
 .auth-page {
   flex: 1;
   width: 100%;
-  min-height: 100vh;
-  min-height: 100svh;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .auth-shell {
   width: 100%;
-  min-height: 100vh;
-  min-height: 100svh;
+  height: 100%;
+  min-height: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
   overflow: hidden;
@@ -30,16 +31,18 @@
 
 /* =========================================
    FORM PANEL
-========================================= */
+   ========================================= */
 
 .auth-form-panel {
   display: flex;
   align-items: center;
   justify-content: center;
   min-width: 0;
-  padding: 110px clamp(32px, 7vw, 100px) 48px;
+  min-height: 0;
+  padding: 92px clamp(32px, 6vw, 96px) 28px;
   background-color: var(--color-surface);
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 .auth-form-content {
@@ -59,26 +62,26 @@
 
 .auth-description {
   max-width: 440px;
-  margin: 0 0 32px;
+  margin: 0 0 28px;
   color: var(--color-text-secondary);
   font-size: 14px;
-  line-height: 1.7;
+  line-height: 1.65;
 }
 
 /* =========================================
    FORM ELEMENTS
-========================================= */
+   ========================================= */
 
 .auth-form {
   width: 100%;
   display: grid;
-  gap: 20px;
+  gap: 18px;
 }
 
 .auth-field {
   min-width: 0;
   display: grid;
-  gap: 9px;
+  gap: 8px;
 }
 
 .auth-label {
@@ -89,8 +92,8 @@
 
 .auth-input {
   width: 100%;
-  min-height: 50px;
-  padding: 13px 15px;
+  min-height: 48px;
+  padding: 12px 15px;
   box-sizing: border-box;
   border: 1px solid var(--color-border);
   border-radius: 10px;
@@ -151,7 +154,7 @@
 
 /* =========================================
    CHECKBOX AND LINKS
-========================================= */
+   ========================================= */
 
 .auth-form-row {
   display: flex;
@@ -193,11 +196,11 @@
 
 /* =========================================
    BUTTON AND FEEDBACK
-========================================= */
+   ========================================= */
 
 .auth-submit {
   width: 100%;
-  min-height: 50px;
+  min-height: 48px;
   margin-top: 4px;
   cursor: pointer;
 }
@@ -224,7 +227,7 @@
 }
 
 .auth-switch {
-  margin: 28px 0 0;
+  margin: 24px 0 0;
   color: var(--color-text-secondary);
   font-size: 13px;
   line-height: 1.6;
@@ -233,7 +236,7 @@
 
 /* =========================================
    PROMOTIONAL PANEL
-========================================= */
+   ========================================= */
 
 .auth-promo {
   min-width: 0;
@@ -252,11 +255,11 @@
 
 /* =========================================
    SIGNUP FORM
-========================================= */
+   ========================================= */
 
 .auth-form--signup {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px 16px;
+  gap: 16px;
 }
 
 .auth-form--signup .auth-terms,
@@ -273,12 +276,12 @@
 }
 
 .auth-form--signup .auth-switch {
-  margin-top: 28px;
+  margin-top: 24px;
 }
 
 /* =========================================
    TABLET
-========================================= */
+   ========================================= */
 
 @media (max-width: 900px) {
   .auth-form-panel {
@@ -296,82 +299,90 @@
 
 /* =========================================
    MOBILE
-========================================= */
+   ========================================= */
 
 @media (max-width: 767px) {
 
+  .auth-layout {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
   .auth-page {
-    min-height: 100vh;
-    min-height: 100svh;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
   }
 
   .auth-shell {
     display: block;
-    min-height: 100vh;
-    min-height: 100svh;
-    overflow: visible;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
   }
-
-  /* Main change:
-     Start from the top instead of vertical centering. */
 
   .auth-form-panel {
     width: 100%;
-    min-height: 100vh;
-    min-height: 100svh;
+    height: 100%;
+    min-height: 0;
     display: flex;
-    align-items: flex-start;
-    justify-content: flex-start;
+    align-items: center;
+    justify-content: center;
     box-sizing: border-box;
+    overflow: hidden;
 
     padding:
-      calc(100px + env(safe-area-inset-top))
-      26px
-      calc(48px + env(safe-area-inset-bottom));
+      calc(68px + env(safe-area-inset-top))
+      20px
+      calc(16px + env(safe-area-inset-bottom));
   }
 
   .auth-form-content {
     width: 100%;
-    max-width: 480px;
+    max-width: 440px;
     margin: 0 auto;
   }
 
   /* Heading */
 
   .auth-heading {
-    margin-bottom: 12px;
-    font-size: clamp(30px, 8vw, 36px);
-    line-height: 1.2;
-    letter-spacing: -1px;
+    margin-bottom: 6px;
+    font-size: clamp(24px, 6.5vw, 30px);
+    line-height: 1.15;
+    letter-spacing: -0.7px;
   }
 
   .auth-description {
     max-width: 380px;
-    margin-bottom: 34px;
-    font-size: 14px;
-    line-height: 1.7;
+    margin-bottom: 16px;
+    font-size: 13px;
+    line-height: 1.45;
   }
 
   /* Form */
 
   .auth-form {
-    gap: 23px;
+    gap: 13px;
   }
 
   .auth-field {
-    gap: 10px;
+    gap: 5px;
   }
 
   .auth-label {
-    font-size: 13px;
+    font-size: 12.5px;
   }
 
-  /* Larger mobile touch targets */
+  /* Comfortable mobile touch targets that fit without scroll */
 
   .auth-input {
-    min-height: 54px;
-    padding: 15px 16px;
-    border-radius: 11px;
+    min-height: 42px;
+    padding: 9px 13px;
+    border-radius: 10px;
     font-size: 16px;
   }
 
@@ -380,13 +391,13 @@
   }
 
   .auth-password-wrapper .auth-input {
-    padding-right: 78px;
+    padding-right: 76px;
   }
 
   .auth-password-toggle {
     right: 14px;
     font-size: 13px;
-    padding: 10px 4px;
+    padding: 8px 4px;
   }
 
   /* Remember me and forgot password */
@@ -395,7 +406,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-top: -2px;
+    margin-top: 0;
   }
 
   .auth-checkbox {
@@ -415,14 +426,14 @@
   /* Primary action */
 
   .auth-submit {
-    min-height: 54px;
+    min-height: 44px;
     margin-top: 2px;
-    border-radius: 11px;
-    font-size: 15px;
+    border-radius: 10px;
+    font-size: 14.5px;
   }
 
   .auth-switch {
-    margin-top: 32px;
+    margin-top: 14px;
     font-size: 13px;
   }
 
@@ -430,7 +441,7 @@
 
   .auth-form--signup {
     grid-template-columns: 1fr;
-    gap: 21px;
+    gap: 10px;
   }
 
   .auth-form--signup .auth-field,
@@ -446,7 +457,7 @@
   }
 
   .auth-form--signup .auth-switch {
-    margin-top: 30px;
+    margin-top: 12px;
   }
 
   /* Hide desktop promotional artwork */
@@ -458,26 +469,31 @@
 
 /* =========================================
    SMALL MOBILE DEVICES
-========================================= */
+   ========================================= */
 
 @media (max-width: 420px) {
 
   .auth-form-panel {
-    padding-left: 21px;
-    padding-right: 21px;
+    padding-top: calc(64px + env(safe-area-inset-top));
+    padding-left: 16px;
+    padding-right: 16px;
   }
 
   .auth-heading {
-    font-size: 30px;
+    font-size: 23px;
   }
 
   .auth-description {
-    margin-bottom: 29px;
-    font-size: 13px;
+    margin-bottom: 12px;
+    font-size: 12.5px;
   }
 
   .auth-form {
-    gap: 21px;
+    gap: 11px;
+  }
+
+  .auth-form--signup {
+    gap: 9px;
   }
 
   .auth-form-row {
@@ -492,25 +508,25 @@
 
 /* =========================================
    EXTRA SMALL DEVICES
-========================================= */
+   ========================================= */
 
 @media (max-width: 350px) {
 
   .auth-form-panel {
-    padding-left: 17px;
-    padding-right: 17px;
+    padding-left: 14px;
+    padding-right: 14px;
   }
 
   .auth-form-row {
     align-items: flex-start;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
   }
 }
 
 /* =========================================
    ACCESSIBILITY
-========================================= */
+   ========================================= */
 
 .auth-link:focus-visible,
 .auth-password-toggle:focus-visible,
@@ -524,82 +540,3 @@
     transition: none;
   }
 }
-
-/* Mobile: fixed viewport, vertically centered auth form */
-@media (max-width: 767px) {
-  /* html,
-  body,
-  #root {
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    overflow: hidden;
-  } */
-
-  .auth-layout,
-  .auth-page {
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .auth-shell {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .auth-form-panel {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    padding: 20px 24px;
-    overflow: hidden;
-  }
-
-  .auth-form-content {
-    width: 100%;
-    max-width: 440px;
-    margin: auto;
-  }
-
-  /* Remove the promotional panel on mobile */
-  .auth-promo-panel {
-    display: none;
-  }
-}
-
-/* Slightly shift auth forms upward on mobile */
-@media (max-width: 767px) {
-  .auth-form-content {
-    transform: translateY(-50px);
-  }
-}
-
-/* Disable scrolling only on Login and Signup pages */
-@media (max-width: 767px) {
-  .auth-layout {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    overflow: hidden;
-  }
-
-  .auth-shell {
-    height: 100%;
-    min-height: 0;
-    overflow: hidden;
-  }
-}
-

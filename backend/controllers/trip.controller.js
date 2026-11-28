@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import Group from "../models/Group.js";
 import Expense from "../models/Expense.js";
 import Settlement from "../models/Settlement.js";
+import { calculateEqualSplit } from "../services/split.service.js";
 
 const tokenHash = (token) => crypto.createHash("sha256").update(token).digest("hex");
 const invitationKey = () => crypto.createHash("sha256").update(process.env.INVITATION_ENCRYPTION_KEY || process.env.SESSION_SECRET || "cashplit-development-invitation-key").digest();
@@ -88,6 +89,40 @@ export const joinTrip = async (req, res, next) => {
             { $push: { members: { name: req.user.username, user: req.user._id, role: "member" } } },
             { returnDocument: "after" },
         );
+        // A newly joined member shares existing trip expenses per the product
+        // rule (new members split existing expenses). Persist this in the
+        // database so balances/settlements are consistent after refresh.
+        if (joinedTrip) {
+            try {
+                const memberIds = joinedTrip.members.map((member) =>
+                    String(member._id),
+                );
+                const expenses = await Expense.find({ group: trip._id });
+                for (const expense of expenses) {
+                    try {
+                        const splits = calculateEqualSplit(
+                            expense.amountPaise,
+                            memberIds,
+                        );
+                        expense.splitBetween = splits;
+                        await expense.save();
+                    } catch (splitError) {
+                        // Keep the existing split for expenses too small to
+                        // divide among every member; never fail a join over this.
+                        console.error(
+                            "Skipping split recalculation for expense",
+                            expense._id,
+                            splitError.message,
+                        );
+                    }
+                }
+            } catch (recalcError) {
+                console.error(
+                    "Failed to recalculate expense splits after join:",
+                    recalcError.message,
+                );
+            }
+        }
         res.json({ message: joinedTrip ? "You joined the trip" : "You are already a member of this trip", alreadyMember: !joinedTrip, trip: publicTrip(joinedTrip || trip) });
     } catch (error) { next(error); }
 };
@@ -157,7 +192,72 @@ export const removeTripMember = async (req, res, next) => {
         const member = trip.members.id(req.params.memberId);
         if (!member) return res.status(404).json({ message: "Member not found" });
         if (member.role === "admin") return res.status(400).json({ message: "The trip admin cannot be removed" });
-        member.deleteOne(); await trip.save(); res.json({ message: "Member removed" });
+
+        const removedMemberId = String(member._id);
+        const remainingMembers = trip.members.filter(
+            (m) => String(m._id) !== removedMemberId,
+        );
+        if (remainingMembers.length === 0) {
+            return res.status(400).json({ message: "Cannot remove the only remaining member" });
+        }
+        // Reassume expenses paid by the removed member so no expense is left
+        // with an orphaned payer. The surviving admin (or first member) takes them over.
+        const newPayer = remainingMembers[0];
+
+        // Remove the member from the trip while preserving historical records elsewhere.
+        member.deleteOne();
+
+        // Recalculate every expense in the trip so the removed member no longer
+        // appears in split records and their share is redistributed.
+        const expenses = await Expense.find({ group: trip._id });
+        for (const expense of expenses) {
+            let modified = false;
+            if (String(expense.paidBy) === removedMemberId) {
+                expense.paidBy = newPayer._id;
+                modified = true;
+            }
+            const remainingParticipantIds = expense.splitBetween
+                .map((split) => String(split.participant))
+                .filter((id) => id !== removedMemberId);
+            const removedFromSplit =
+                remainingParticipantIds.length !== expense.splitBetween.length;
+            if (removedFromSplit) {
+                modified = true;
+                let newSplits;
+                if (remainingParticipantIds.length === 0) {
+                    // Removed member was the only participant; transfer the
+                    // whole expense to the member assuming it.
+                    newSplits = [{ participant: newPayer._id, sharePaise: expense.amountPaise }];
+                } else {
+                    try {
+                        const calc = calculateEqualSplit(
+                            expense.amountPaise,
+                            remainingParticipantIds,
+                        );
+                        newSplits = calc.map((split) => ({
+                            participant: split.participant,
+                            sharePaise: split.sharePaise,
+                        }));
+                    } catch {
+                        // Amount too small to split among remaining members;
+                        // assign the full amount to the member assuming it.
+                        newSplits = [{ participant: newPayer._id, sharePaise: expense.amountPaise }];
+                    }
+                }
+                expense.splitBetween = newSplits;
+            }
+            if (modified) await expense.save();
+        }
+
+        // Remove stale settlement references involving the removed member so
+        // they no longer appear in the active trip's balances.
+        await Settlement.deleteMany({
+            group: trip._id,
+            $or: [{ from: removedMemberId }, { to: removedMemberId }],
+        });
+
+        await trip.save();
+        res.json({ message: "Member removed and trip expenses recalculated" });
     } catch (error) { next(error); }
 };
 

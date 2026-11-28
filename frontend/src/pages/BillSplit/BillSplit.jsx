@@ -80,6 +80,7 @@ function BillSplit() {
   const [manualShares, setManualShares] = useState({});
   const [resetKey, setResetKey] = useState(0);
   const [title, setTitle] = useState("");
+  const [originalTitle, setOriginalTitle] = useState("");
   const [nextTitleNumber, setNextTitleNumber] = useState(1);
   const [saveMessage, setSaveMessage] = useState("");
   const [saveError, setSaveError] = useState("");
@@ -176,6 +177,7 @@ function BillSplit() {
 
         expenseSequence.current = data.billSplit.expenses.length;
         setTitle(data.billSplit.title ?? "");
+        setOriginalTitle(data.billSplit.title ?? "");
         setExpenses(
           data.billSplit.expenses.map((expense, index) => ({
             id: `saved-expense-${expense._id || index}`,
@@ -307,16 +309,20 @@ function BillSplit() {
       return;
     }
 
+    const isEdit = Boolean(billSplitId);
     setIsSaving(true);
     setSaveMessage("");
     setSaveError("");
     try {
-      const response = await fetch(`${API_BASE_URL}/api/billsplits`, {
-        method: "POST",
+      const url = isEdit
+        ? `${API_BASE_URL}/api/billsplits/${billSplitId}`
+        : `${API_BASE_URL}/api/billsplits`;
+      const response = await fetch(url, {
+        method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
-          title: title.trim() || defaultTitle,
+          title: title.trim() || originalTitle || defaultTitle,
           splitMode: mode,
           totalPaise,
           expenses: expenses.map((expense) => ({
@@ -335,8 +341,14 @@ function BillSplit() {
       if (!response.ok) {
         throw new Error(data.message || "Unable to save this BillSplit.");
       }
-      setSaveMessage("BillSplit saved. You can reopen it from your dashboard.");
-      loadNextTitleNumber();
+      setSaveMessage(
+        isEdit
+          ? "BillSplit updated."
+          : "BillSplit saved. You can reopen it from your dashboard."
+      );
+      if (!isEdit) {
+        loadNextTitleNumber();
+      }
     } catch (error) {
       setSaveError(error.message);
     } finally {
