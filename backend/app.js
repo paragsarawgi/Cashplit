@@ -34,8 +34,8 @@ app.use(session({
     }),
     cookie: {
         httpOnly: true,
-        sameSite: 'lax',
-        secure: false, // set to true in production with HTTPS
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+        secure: process.env.NODE_ENV === 'production',
         maxAge: 1000 * 60 * 60 * 24
     }
 }));
