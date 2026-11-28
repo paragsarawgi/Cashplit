@@ -4,5 +4,8 @@
   "framework": "vite",
   "env": {
     "VITE_API_BASE_URL": "https://cashplit.onrender.com"
-  }
+  },
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
 }
