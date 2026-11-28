@@ -14,6 +14,7 @@ import dashboardRoutes from "./routes/dashboard.routes.js";
 import tripRoutes from "./routes/trip.routes.js";
 import cors from 'cors';
 const app = express();
+app.set('trust proxy', 1);
 // configure CORS to allow requests from the frontend
 app.use(cors({
     origin: process.env.FRONTEND_URL || 'http://localhost:5173', // replace with your frontend URL
