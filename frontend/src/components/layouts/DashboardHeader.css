@@ -7,11 +7,18 @@
   margin-bottom: 32px;
 }
 
+.dashboard-welcome-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
 .dashboard-welcome h1 {
   font-size: 26px;
   font-weight: 700;
   color: #171C19;
-  margin: 0 0 8px;
+  margin: 0;
 }
 
 .dashboard-welcome h1 span {
@@ -84,15 +91,23 @@
     width: 100%;
   }
 
+  .dashboard-welcome-row {
+    gap: 8px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+
   .dashboard-welcome h1 {
     font-size: 1.5rem;
-    white-space: nowrap;
-    margin-bottom: 6px;
+    white-space: normal;
   }
 
   .dashboard-welcome p {
     font-size: 11px;
-    white-space: nowrap;
+    white-space: normal;
+    margin-top: 6px;
   }
 
   .dashboard-actions {

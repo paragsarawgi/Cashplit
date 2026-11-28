@@ -56,6 +56,14 @@ export const registerUser = async (req, res) => {
 }
 export const loginUser = (req, res) => {
     // passport.js will handle the authentication and attach the user to req.user if successful
+    // Remember Me: persist the session for 30 days when selected; otherwise use a
+    // browser-session cookie that expires when the tab/browser is closed.
+    const rememberMe = Boolean(req.body && req.body.rememberMe);
+    if (rememberMe) {
+        req.session.cookie.maxAge = 1000 * 60 * 60 * 24 * 30; // 30 days
+    } else {
+        req.session.cookie.maxAge = null; // session cookie (expires on browser close)
+    }
     return res.status(200).json({
         message: "Login successful",
         user: {

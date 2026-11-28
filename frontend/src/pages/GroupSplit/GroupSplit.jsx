@@ -11,6 +11,7 @@ import SaveRounded from "@mui/icons-material/SaveRounded";
 import Button from "../../components/common/Button";
 import useAuth from "../../hooks/useAuth";
 import API_BASE_URL from "../../config/api";
+import GroupSplitShareSave from "../../components/GroupSplitShareSave";
 import {
   formatCurrency,
   parseAmountToPaise,
@@ -55,6 +56,8 @@ function GroupSplit() {
   const personSequence = useRef(1);
   const pendingFocus = useRef(null);
   const listRef = useRef(null);
+  const expensesCardRef = useRef(null);
+  const [expensesHeight, setExpensesHeight] = useState(null);
 
   const [groupName, setGroupName] = useState("");
   const [groupDescription, setGroupDescription] = useState("");
@@ -76,6 +79,23 @@ function GroupSplit() {
     pendingFocus.current = null;
     listRef.current?.querySelector(`[data-focus-id="${focusId}"]`)?.focus();
   }, [participants]);
+
+  // Sync Group summary max-height on laptops with the Expenses card height
+  useEffect(() => {
+    const node = expensesCardRef.current;
+    if (!node || typeof ResizeObserver === "undefined") {
+      return undefined;
+    }
+
+    const updateHeight = () => {
+      setExpensesHeight(Math.round(node.getBoundingClientRect().height));
+    };
+    updateHeight();
+
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   // Load an existing group
   useEffect(() => {
@@ -105,38 +125,35 @@ function GroupSplit() {
         setGroupName(data.group.name ?? "");
         setGroupDescription(data.group.description ?? "");
 
-        // Group existing expenses by payer
-        const groupedExpenses = new Map();
+        // Index existing expenses by payer so every member (including
+        // zero-payment participants) is restored as a participant.
+        const expensesByPayer = new Map();
 
         data.expenses.forEach((expense) => {
-          const payer =
-            data.group.members.find(
-              (member) =>
-                String(member._id) === String(expense.paidBy),
-            )?.name || "";
-
+          const payerMember = data.group.members.find(
+            (member) => String(member._id) === String(expense.paidBy),
+          );
+          const payer = payerMember ? payerMember.name : "";
           const key = payer.trim().toLowerCase();
 
-          if (!groupedExpenses.has(key)) {
-            groupedExpenses.set(key, {
-              id: createId(),
-              payer,
-              amounts: [],
-            });
+          if (!expensesByPayer.has(key)) {
+            expensesByPayer.set(key, []);
           }
 
-          groupedExpenses.get(key).amounts.push({
+          expensesByPayer.get(key).push({
             id: String(expense._id),
             amount: (expense.amountPaise / 100).toFixed(2),
           });
         });
 
-        const loadedParticipants = Array.from(
-          groupedExpenses.values(),
-        ).map((participant, index) => ({
-          ...participant,
-          defaultName: `Person ${index + 1}`,
-        }));
+        const loadedParticipants = data.group.members.map(
+          (member, index) => ({
+            id: createId(),
+            payer: member.name,
+            defaultName: `Person ${index + 1}`,
+            amounts: expensesByPayer.get(member.name.trim().toLowerCase()) || [],
+          }),
+        );
 
         personSequence.current = Math.max(loadedParticipants.length, 1);
 
@@ -163,15 +180,25 @@ function GroupSplit() {
 
   // Flatten individual amounts for the existing calculation utility.
   // An untouched (empty) amount counts as 0, exactly like the old "0" default.
+  // Every participant emits at least one entry so zero-payment participants
+  // are always included in the split (they still owe their equal share).
   const calculationExpenses = useMemo(
     () =>
-      participants.flatMap((participant) =>
-        participant.amounts.map((amount) => ({
+      participants.flatMap((participant) => {
+        const entries = participant.amounts.map((amount) => ({
           id: amount.id,
           amount: amount.amount.trim() === "" ? "0" : amount.amount,
           payer: getPayerName(participant),
-        })),
-      ),
+        }));
+        if (entries.length === 0) {
+          entries.push({
+            id: participant.id,
+            amount: "0",
+            payer: getPayerName(participant),
+          });
+        }
+        return entries;
+      }),
     [participants],
   );
 
@@ -335,13 +362,17 @@ function GroupSplit() {
       .map((balance) => balance.name)
       .filter((name) => name !== user.username);
 
+    const isEdit = Boolean(groupId);
     setIsSaving(true);
     setFormError("");
     setSaveMessage("");
 
     try {
-      const response = await fetch(`${API_BASE_URL}/api/groups`, {
-        method: "POST",
+      const url = isEdit
+        ? `${API_BASE_URL}/api/groups/${groupId}`
+        : `${API_BASE_URL}/api/groups`;
+      const response = await fetch(url, {
+        method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
 
@@ -370,7 +401,9 @@ function GroupSplit() {
       }
 
       setSaveMessage(
-        "GroupSplit saved. You can manage it from your dashboard.",
+        isEdit
+          ? "GroupSplit updated."
+          : "GroupSplit saved. You can manage it from your dashboard.",
       );
     } catch (error) {
       setFormError(error.message);
@@ -419,7 +452,14 @@ function GroupSplit() {
         </span>
       </header>
 
-      <div className="group-split-layout">
+      <div
+        className="group-split-layout"
+        style={
+          expensesHeight
+            ? { "--expenses-card-height": `${expensesHeight}px` }
+            : undefined
+        }
+      >
         {/* Summary first: top on mobile, left on laptop */}
         <div className="group-split-column group-split-column--summary">
           <section
@@ -517,6 +557,15 @@ function GroupSplit() {
             )}
 
             <div className="group-summary__footer">
+              {calculation.isReady && (
+                <GroupSplitShareSave
+                  groupName={groupName}
+                  defaultGroupName={DEFAULT_GROUP_NAME}
+                  groupDescription={groupDescription}
+                  defaultDescription={DEFAULT_GROUP_DESCRIPTION}
+                  calculation={calculation}
+                />
+              )}
               {user ? (
                 <button
                   className="group-button group-button--light"
@@ -556,6 +605,7 @@ function GroupSplit() {
 
         <div className="group-split-column">
           <section
+            ref={expensesCardRef}
             className="group-card group-expenses"
             aria-labelledby="group-expenses-title"
           >
@@ -722,11 +772,12 @@ function GroupSplit() {
               Each unique person is treated as one participant in the split.
             </p>
           </section>
+        </div>
 
-          <section
-            className="group-card group-summary group-balances"
-            aria-labelledby="group-balances-title"
-          >
+        <section
+          className="group-card group-balances"
+          aria-labelledby="group-balances-title"
+        >
             <div className="group-card__header">
               <div className="group-card__heading">
                 <span className="group-card__icon" aria-hidden="true">
@@ -736,41 +787,105 @@ function GroupSplit() {
                   <h2 className="group-card__title" id="group-balances-title">
                     Balances
                   </h2>
-                  <p className="group-card__subtitle">Paid vs fair share</p>
+                  <p className="group-card__subtitle">Paid &amp; who pays whom</p>
                 </div>
               </div>
             </div>
 
             {!calculation.isReady ? (
-              <p className="group-summary__status" role="status">
+              <p className="group-balances__empty" role="status">
                 Add valid expenses from at least two people to see balances.
               </p>
             ) : (
-              <div className="group-results-list">
-                {calculation.balances.map((balance) => (
-                  <div className="group-results-row" key={balance.name}>
-                    <span className="group-results-row__text">
-                      <span
-                        className="group-results-row__name"
-                        title={balance.name}
-                      >
-                        {balance.name}
-                      </span>
-                      <small>
-                        Paid {formatCurrency(balance.totalPaid)}, share{" "}
-                        {formatCurrency(balance.fairSharePaise)}
-                      </small>
-                    </span>
-                    <strong>
-                      {balance.netBalance >= 0 ? "+" : "-"}
-                      {formatCurrency(Math.abs(balance.netBalance))}
-                    </strong>
-                  </div>
-                ))}
+              <div className="group-balances-grid">
+                {calculation.balances.map((balance) => {
+                  const isCredit = balance.netBalance > 0;
+                  const isSettled = balance.netBalance === 0;
+                  const outgoing = calculation.settlements.filter(
+                    (s) => s.from === balance.name,
+                  );
+                  const incoming = calculation.settlements.filter(
+                    (s) => s.to === balance.name,
+                  );
+
+                  return (
+                    <article className="group-balance-card" key={balance.name}>
+                      <div className="group-balance-card__top">
+                        <span
+                          className="group-balance-avatar"
+                          aria-hidden="true"
+                        >
+                          {balance.name?.[0]?.toUpperCase() || "?"}
+                        </span>
+                        <strong
+                          className="group-balance-card__name"
+                          title={balance.name}
+                        >
+                          {balance.name}
+                        </strong>
+                      </div>
+
+                      <div className="group-balance-card__mid">
+                        <span className="group-balance-card__paid">
+                          Paid <strong>{formatCurrency(balance.totalPaid)}</strong>
+                        </span>
+                        <div
+                          className={`group-balance-pill ${
+                            isSettled
+                              ? "is-settled"
+                              : isCredit
+                                ? "is-credit"
+                                : "is-debt"
+                          }`}
+                        >
+                          <span className="group-balance-pill__label">
+                            {isSettled
+                              ? "Settled"
+                              : isCredit
+                                ? "Receives"
+                                : "Pays"}
+                          </span>
+                          <strong>
+                            {formatCurrency(Math.abs(balance.netBalance))}
+                          </strong>
+                        </div>
+                      </div>
+
+                      <div className="group-balance-card__transfers">
+                        {outgoing.length > 0 ? (
+                          outgoing.map((s, idx) => (
+                            <div
+                              className="group-balance-transfer is-outgoing"
+                              key={`${s.to}-${idx}`}
+                              title={`Pay ${formatCurrency(s.amountPaise)} to ${s.to}`}
+                            >
+                              <span>Pay {s.to}</span>
+                              <strong>{formatCurrency(s.amountPaise)}</strong>
+                            </div>
+                          ))
+                        ) : incoming.length > 0 ? (
+                          incoming.map((s, idx) => (
+                            <div
+                              className="group-balance-transfer is-incoming"
+                              key={`${s.from}-${idx}`}
+                              title={`From ${s.from}: ${formatCurrency(s.amountPaise)}`}
+                            >
+                              <span>From {s.from}</span>
+                              <strong>{formatCurrency(s.amountPaise)}</strong>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="group-balance-transfer is-settled">
+                            <span>All settled up</span>
+                          </div>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             )}
           </section>
-        </div>
       </div>
     </main>
   );

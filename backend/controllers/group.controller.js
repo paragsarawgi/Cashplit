@@ -195,3 +195,92 @@ export const deleteGroup = async (req, res, next) => {
     next(error);
   }
 };
+
+export const updateGroup = async (req, res, next) => {
+  try {
+    const { groupId } = req.params;
+    const { name, description, members = [], expenses = [] } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(groupId)) {
+      return res.status(400).json({ message: "Invalid group ID" });
+    }
+
+    if (typeof name !== "string" || !name.trim()) {
+      return res.status(400).json({ message: "A valid group name is required" });
+    }
+    if (description !== undefined && typeof description !== "string") {
+      return res.status(400).json({ message: "Description must be a string" });
+    }
+    if (!Array.isArray(members) || !Array.isArray(expenses)) {
+      return res.status(400).json({ message: "Members and expenses must be arrays" });
+    }
+
+    const group = await Group.findOne({
+      _id: groupId,
+      createdBy: req.user._id,
+      type: "group",
+    });
+    if (!group) {
+      return res.status(404).json({
+        message: "GroupSplit not found or you are not authorized to update it.",
+      });
+    }
+
+    const groupMembers = [
+      { name: req.user.username, user: null, role: "admin" },
+      ...members.map((member) => ({ name: member.name.trim(), user: null, role: "member" })),
+    ];
+    const memberNames = new Set(groupMembers.map((member) => member.name));
+    if (memberNames.size !== groupMembers.length) {
+      return res.status(400).json({ message: "Participant names must be unique" });
+    }
+
+    for (const expense of expenses) {
+      if (
+        !expense ||
+        typeof expense.description !== "string" ||
+        !expense.description.trim() ||
+        !Number.isSafeInteger(expense.amountPaise) ||
+        expense.amountPaise <= 0 ||
+        typeof expense.payer !== "string" ||
+        !memberNames.has(expense.payer.trim())
+      ) {
+        return res.status(400).json({
+          message: "Every saved expense must have a valid amount, description, and payer",
+        });
+      }
+    }
+
+    group.name = name.trim();
+    group.description = description?.trim();
+    group.members = groupMembers;
+    await group.save();
+
+    const participantIds = group.members.map((member) => member._id);
+    await Expense.deleteMany({ group: group._id });
+    if (expenses.length > 0) {
+      await Expense.insertMany(
+        expenses.map((expense) => ({
+          createdBy: req.user._id,
+          group: group._id,
+          description: expense.description.trim(),
+          amountPaise: expense.amountPaise,
+          paidBy: group.members.find(
+            (member) => member.name === expense.payer.trim()
+          )._id,
+          splitBetween: calculateEqualSplit(expense.amountPaise, participantIds),
+        }))
+      );
+    }
+
+    return res.status(200).json({
+      message: "GroupSplit updated successfully",
+      group,
+    });
+  } catch (error) {
+    console.error("Update group error:", error);
+    return res.status(500).json({
+      message: "Something went wrong while updating this GroupSplit",
+    });
+  }
+};

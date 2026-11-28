@@ -450,7 +450,7 @@
 
 .trip-history-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -621,6 +621,12 @@
   gap: 2px;
 }
 
+/* Settlement / Summary card: list + share-save footer */
+.trip-settlement-top {
+  display: flex;
+  flex-direction: column;
+}
+
 .trip-settlement-list {
   display: grid;
   gap: 2px;
@@ -662,6 +668,51 @@
   flex-shrink: 0;
   font-size: 15px;
   font-weight: 700;
+}
+
+.trip-settlement-status {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 12px;
+}
+
+/* Copy summary / Share as PNG / Save: pinned to the bottom of the card,
+   same role as .group-summary__footer in GroupSplit. */
+.trip-summary-footer {
+  display: grid;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+/* Scroll the settlement list after 4 rows (row height is a variable, tweak here).
+   :has() keeps the scrollbar away until a 5th row exists. */
+.trip-settlement-top {
+  --trip-settlement-row-height: 41px;
+  --trip-scrollbar-space: 12px;
+}
+
+.trip-settlement-list:has(> .trip-settlement-row:nth-child(5)) {
+  max-height: calc(var(--trip-settlement-row-height) * 4 + 8px);
+  padding-right: var(--trip-scrollbar-space);
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-color: rgba(255, 255, 255, 0.7) rgba(255, 255, 255, 0.16);
+  scrollbar-width: thin;
+}
+
+.trip-settlement-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.trip-settlement-list::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.trip-settlement-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.7);
 }
 
 /* Invite Card (Available to All Members) */
@@ -1054,6 +1105,20 @@
   margin-top: 4px;
 }
 
+/* Confirmation modal text wrapping (prevents overflow on long messages/names) */
+.trip-modal p,
+.trip-modal .trip-card-titles p {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-overflow: unset;
+}
+
+.trip-modal .trip-card-titles h2 {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .trip-join {
   display: grid;
   min-height: 60vh;
@@ -1086,6 +1151,12 @@
   .trip-top-split-grid.no-settlements {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
+  }
+
+  /* Tablet: two TripSplit cards per row */
+  .trip-history-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 
   /* On mobile: show Total Expense to the right of the TripSplit title, hide the desktop total card */

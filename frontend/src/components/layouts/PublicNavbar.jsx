@@ -1,13 +1,20 @@
-
 import Logo from "../common/Logo";
 import Button from "../common/Button";
 import { NavLink, useNavigate } from "react-router";
+import { useState, useEffect } from "react";
 import useAuth from "../../hooks/useAuth";
 import "./PublicNavbar.css";
 
 const PublicNavbar = ({ overlay = false }) => {
   const { user, logout, isLoading } = useAuth();
   const navigate = useNavigate();
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const handleLogout = async () => {
     try {
@@ -26,39 +33,28 @@ const PublicNavbar = ({ overlay = false }) => {
         </div>
 
         <nav className="public-nav-menu" aria-label="Main navigation">
-          <NavLink to="/" className="nav-link">
-            Home
+          <NavLink to="/billsplit" className="nav-link">
+            BillSplit
           </NavLink>
 
           <NavLink to="/groupsplit" className="nav-link">
             GroupSplit
           </NavLink>
 
-          {!isLoading && (
-            user ? (
-              <>
-                <NavLink to="/dashboard" className="nav-link">
-                  Dashboard
-                </NavLink>
-                <button
-                  type="button"
-                  className="nav-link logout-link"
-                  onClick={handleLogout}
-                >
-                  Log Out
-                </button>
-              </>
-            ) : (
-              <NavLink to="/login" className="nav-link">
-                Log In
-              </NavLink>
-            )
+          {!isLoading && user && (
+            <NavLink to="/dashboard" className="nav-link">
+              Dashboard
+            </NavLink>
           )}
         </nav>
 
-        {!isLoading && !user && (
+        {!isLoading && (
           <div className="nav-cta">
-            <Button href="/signup">Get Started</Button>
+            {user && !isMobile ? (
+              <Button onClick={handleLogout}>Log Out</Button>
+            ) : !user ? (
+              <Button href="/login">Login</Button>
+            ) : null}
           </div>
         )}
       </div>

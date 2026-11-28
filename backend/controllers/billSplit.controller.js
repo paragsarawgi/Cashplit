@@ -171,3 +171,58 @@ export const deleteBillSplit = async (req, res, next) => {
     next(error);
   }
 };
+
+export const updateBillSplit = async (req, res) => {
+  try {
+    const { billSplitId } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(billSplitId)) {
+      return res.status(400).json({ message: "Invalid BillSplit ID" });
+    }
+    const { title, splitMode, totalPaise, expenses, participants } = req.body;
+    const validationError = validateBillSplit({
+      title,
+      splitMode,
+      totalPaise,
+      expenses,
+      participants,
+    });
+    if (validationError) {
+      return res.status(400).json({ message: validationError });
+    }
+
+    const billSplit = await BillSplit.findOne({
+      _id: billSplitId,
+      createdBy: req.user._id,
+    });
+
+    if (!billSplit) {
+      return res.status(404).json({
+        message: "BillSplit not found or you are not authorized to update it.",
+      });
+    }
+
+    billSplit.title = title.trim();
+    billSplit.splitMode = splitMode;
+    billSplit.totalPaise = totalPaise;
+    billSplit.expenses = expenses.map((expense) => ({
+      description: expense.description.trim(),
+      amountPaise: expense.amountPaise,
+    }));
+    billSplit.participants = participants.map((participant) => ({
+      name: participant.name.trim(),
+      sharePaise: participant.sharePaise,
+    }));
+
+    await billSplit.save();
+
+    return res.status(200).json({
+      message: "BillSplit updated successfully",
+      billSplit,
+    });
+  } catch (error) {
+    console.error("Update BillSplit error:", error);
+    return res.status(500).json({
+      message: "Something went wrong while updating this BillSplit",
+    });
+  }
+};
