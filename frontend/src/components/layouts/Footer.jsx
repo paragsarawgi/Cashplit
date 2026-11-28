@@ -4,7 +4,7 @@ import "./Footer.css";
 const socialLinks = [
   {
     label: "GitHub",
-    href: "https://github.com/paragsarawgi",
+    href: "https://github.com/paragsarawgi/Cashplit",
   },
   {
     label: "LinkedIn",
@@ -16,11 +16,9 @@ const Footer = () => {
   return (
     <footer className="site-footer" aria-label="Website footer">
       <div className="site-footer__inner container">
-
         <div className="site-footer__brand">
           <p>Made with ❤️ by Parag Sarawgi</p>
         </div>
-
         <nav
           className="site-footer__links"
           aria-label="Social links"
@@ -36,7 +34,6 @@ const Footer = () => {
             </a>
           ))}
         </nav>
-
       </div>
     </footer>
   );
