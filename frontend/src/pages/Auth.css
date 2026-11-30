@@ -1,16 +1,10 @@
-/* =========================================
-   AUTHENTICATION LAYOUT
-   ========================================= */
-
 .auth-layout {
-  height: 100vh;
   height: 100dvh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   background-color: var(--color-background);
 }
-
 .auth-page {
   flex: 1;
   width: 100%;
@@ -18,7 +12,6 @@
   min-height: 0;
   overflow: hidden;
 }
-
 .auth-shell {
   width: 100%;
   height: 100%;
@@ -28,11 +21,6 @@
   overflow: hidden;
   background-color: var(--color-surface);
 }
-
-/* =========================================
-   FORM PANEL
-   ========================================= */
-
 .auth-form-panel {
   display: flex;
   align-items: center;
@@ -44,13 +32,11 @@
   box-sizing: border-box;
   overflow: hidden;
 }
-
 .auth-form-content {
   width: 100%;
   max-width: 500px;
   margin-inline: auto;
 }
-
 .auth-heading {
   margin: 0 0 12px;
   color: var(--color-text);
@@ -59,7 +45,6 @@
   line-height: 1.15;
   letter-spacing: -1.2px;
 }
-
 .auth-description {
   max-width: 440px;
   margin: 0 0 28px;
@@ -67,29 +52,21 @@
   font-size: 14px;
   line-height: 1.65;
 }
-
-/* =========================================
-   FORM ELEMENTS
-   ========================================= */
-
 .auth-form {
   width: 100%;
   display: grid;
   gap: 18px;
 }
-
 .auth-field {
   min-width: 0;
   display: grid;
   gap: 8px;
 }
-
 .auth-label {
   color: var(--color-text);
   font-size: 13px;
   font-weight: 600;
 }
-
 .auth-input {
   width: 100%;
   min-height: 48px;
@@ -103,35 +80,28 @@
   font-size: 14px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-
 .auth-input:hover {
   border-color: var(--color-primary);
 }
-
 .auth-input:focus {
   border-color: var(--color-primary);
   outline: none;
   box-shadow: 0 0 0 4px rgba(8, 122, 75, 0.10);
 }
-
 .auth-input[aria-invalid="true"] {
   border-color: #b42318;
 }
-
 .auth-input::placeholder {
   color: #9aa39e;
   font-size: 13px;
 }
-
 .auth-password-wrapper {
   position: relative;
   width: 100%;
 }
-
 .auth-password-wrapper .auth-input {
   padding-right: 76px;
 }
-
 .auth-password-toggle {
   position: absolute;
   top: 50%;
@@ -147,15 +117,9 @@
   white-space: nowrap;
   transform: translateY(-50%);
 }
-
 .auth-password-toggle:hover {
   color: var(--color-primary);
 }
-
-/* =========================================
-   CHECKBOX AND LINKS
-   ========================================= */
-
 .auth-form-row {
   display: flex;
   align-items: center;
@@ -163,7 +127,6 @@
   gap: 12px;
   margin-top: 0;
 }
-
 .auth-checkbox {
   display: inline-flex;
   align-items: center;
@@ -173,7 +136,6 @@
   font-size: 13px;
   line-height: 1.5;
 }
-
 .auth-checkbox input {
   width: 17px;
   height: 17px;
@@ -181,42 +143,32 @@
   accent-color: var(--color-primary);
   cursor: pointer;
 }
-
 .auth-link {
   color: var(--color-primary-dark);
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
 }
-
 .auth-link:hover {
   color: var(--color-primary);
   text-decoration: underline;
 }
-
-/* =========================================
-   BUTTON AND FEEDBACK
-   ========================================= */
-
 .auth-submit {
   width: 100%;
   min-height: 48px;
   margin-top: 4px;
   cursor: pointer;
 }
-
 .auth-submit:disabled {
   cursor: not-allowed;
   opacity: 0.7;
 }
-
 .auth-error {
   margin: 0;
   color: #b42318;
   font-size: 12px;
   line-height: 1.5;
 }
-
 .auth-feedback {
   padding: 12px 14px;
   border-radius: 10px;
@@ -225,7 +177,6 @@
   font-size: 13px;
   line-height: 1.6;
 }
-
 .auth-switch {
   margin: 24px 0 0;
   color: var(--color-text-secondary);
@@ -233,98 +184,60 @@
   line-height: 1.6;
   text-align: center;
 }
-
-/* =========================================
-   PROMOTIONAL PANEL
-   ========================================= */
-
 .auth-promo {
   min-width: 0;
   min-height: 100%;
   background-color: var(--color-primary-dark);
-  background-image:
-    linear-gradient(
-      rgba(6, 95, 59, 0.08),
-      rgba(6, 95, 59, 0.08)
-    ),
-    url("../assets/herobg-dark.png");
+  background-image: linear-gradient(rgba(6, 95, 59, 0.08), rgba(6, 95, 59, 0.08)), url("../assets/herobg-dark.png");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 }
-
-/* =========================================
-   SIGNUP FORM
-   ========================================= */
-
 .auth-form--signup {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
-
-.auth-form--signup .auth-terms,
-.auth-form--signup .auth-submit,
-.auth-form--signup .auth-feedback,
-.auth-form--signup > .auth-error {
+.auth-form--signup .auth-terms,.auth-form--signup .auth-submit,.auth-form--signup .auth-feedback,.auth-form--signup > .auth-error {
   grid-column: 1 / -1;
 }
-
 .auth-terms {
   display: grid;
   gap: 7px;
   margin-top: 2px;
 }
-
 .auth-form--signup .auth-switch {
   margin-top: 24px;
 }
-
-/* =========================================
-   TABLET
-   ========================================= */
-
 @media (max-width: 900px) {
   .auth-form-panel {
     padding-inline: 32px;
   }
-
   .auth-heading {
     font-size: 32px;
   }
-
   .auth-promo {
     background-position: 60% center;
   }
 }
-
-/* =========================================
-   MOBILE
-   ========================================= */
-
 @media (max-width: 767px) {
-
   .auth-layout {
     position: fixed;
     inset: 0;
     width: 100%;
-    height: 100vh;
     height: 100dvh;
     overflow: hidden;
   }
-
   .auth-page {
     height: 100%;
     min-height: 0;
     overflow: hidden;
   }
-
   .auth-shell {
     display: block;
     height: 100%;
     min-height: 0;
     overflow: hidden;
   }
-
   .auth-form-panel {
     width: 100%;
     height: 100%;
@@ -334,207 +247,136 @@
     justify-content: center;
     box-sizing: border-box;
     overflow: hidden;
-
-    padding:
-      calc(68px + env(safe-area-inset-top))
-      20px
-      calc(16px + env(safe-area-inset-bottom));
+    padding: calc(68px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));
   }
-
   .auth-form-content {
     width: 100%;
     max-width: 440px;
     margin: 0 auto;
   }
-
-  /* Heading */
-
   .auth-heading {
     margin-bottom: 6px;
     font-size: clamp(24px, 6.5vw, 30px);
     line-height: 1.15;
     letter-spacing: -0.7px;
   }
-
   .auth-description {
     max-width: 380px;
     margin-bottom: 16px;
     font-size: 13px;
     line-height: 1.45;
   }
-
-  /* Form */
-
   .auth-form {
     gap: 13px;
   }
-
   .auth-field {
     gap: 5px;
   }
-
   .auth-label {
     font-size: 12.5px;
   }
-
-  /* Comfortable mobile touch targets that fit without scroll */
-
   .auth-input {
     min-height: 42px;
     padding: 9px 13px;
     border-radius: 10px;
     font-size: 16px;
   }
-
   .auth-input::placeholder {
     font-size: 14px;
   }
-
   .auth-password-wrapper .auth-input {
     padding-right: 76px;
   }
-
   .auth-password-toggle {
     right: 14px;
     font-size: 13px;
     padding: 8px 4px;
   }
-
-  /* Remember me and forgot password */
-
   .auth-form-row {
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     margin-top: 0;
   }
-
   .auth-checkbox {
     gap: 9px;
     font-size: 13px;
   }
-
   .auth-checkbox input {
     width: 18px;
     height: 18px;
   }
-
   .auth-link {
     font-size: 13px;
   }
-
-  /* Primary action */
-
   .auth-submit {
     min-height: 44px;
     margin-top: 2px;
     border-radius: 10px;
     font-size: 14.5px;
   }
-
   .auth-switch {
     margin-top: 14px;
     font-size: 13px;
   }
-
-  /* Signup */
-
   .auth-form--signup {
     grid-template-columns: 1fr;
     gap: 10px;
   }
-
-  .auth-form--signup .auth-field,
-  .auth-form--signup .auth-terms,
-  .auth-form--signup .auth-submit,
-  .auth-form--signup .auth-feedback,
-  .auth-form--signup > .auth-error {
+  .auth-form--signup .auth-field,.auth-form--signup .auth-terms,.auth-form--signup .auth-submit,.auth-form--signup .auth-feedback,.auth-form--signup > .auth-error {
     grid-column: 1;
   }
-
   .auth-form--signup .auth-terms {
     margin-top: 0;
   }
-
   .auth-form--signup .auth-switch {
     margin-top: 12px;
   }
-
-  /* Hide desktop promotional artwork */
-
   .auth-promo {
     display: none;
   }
 }
-
-/* =========================================
-   SMALL MOBILE DEVICES
-   ========================================= */
-
 @media (max-width: 420px) {
-
   .auth-form-panel {
     padding-top: calc(64px + env(safe-area-inset-top));
     padding-left: 16px;
     padding-right: 16px;
   }
-
   .auth-heading {
     font-size: 23px;
   }
-
   .auth-description {
     margin-bottom: 12px;
     font-size: 12.5px;
   }
-
   .auth-form {
     gap: 11px;
   }
-
   .auth-form--signup {
     gap: 9px;
   }
-
   .auth-form-row {
     gap: 8px;
   }
-
-  .auth-checkbox,
-  .auth-link {
+  .auth-checkbox,.auth-link {
     font-size: 12px;
   }
 }
-
-/* =========================================
-   EXTRA SMALL DEVICES
-   ========================================= */
-
 @media (max-width: 350px) {
-
   .auth-form-panel {
     padding-left: 14px;
     padding-right: 14px;
   }
-
   .auth-form-row {
     align-items: flex-start;
     flex-direction: column;
     gap: 10px;
   }
 }
-
-/* =========================================
-   ACCESSIBILITY
-   ========================================= */
-
-.auth-link:focus-visible,
-.auth-password-toggle:focus-visible,
-.auth-checkbox input:focus-visible {
+.auth-link:focus-visible,.auth-password-toggle:focus-visible,.auth-checkbox input:focus-visible {
   outline: 3px solid rgba(8, 122, 75, 0.25);
   outline-offset: 3px;
 }
-
 @media (prefers-reduced-motion: reduce) {
   .auth-input {
     transition: none;

@@ -1,4 +1,3 @@
-
 .dashboard-sidebar {
   width: 250px;
   height: 100vh;
@@ -15,7 +14,6 @@
   flex-direction: column;
   flex-shrink: 0;
 }
-
 .sidebar-brand {
   display: flex;
   align-items: center;
@@ -24,7 +22,6 @@
   margin-bottom: 40px;
   text-decoration: none;
 }
-
 .sidebar-brand__logo {
   display: block;
   width: 28px;
@@ -32,19 +29,16 @@
   flex-shrink: 0;
   object-fit: contain;
 }
-
 .sidebar-brand h2 {
   color: var(--color-primary);
   font-size: 25px;
   font-weight: 700;
 }
-
 .sidebar-navigation {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-
 .sidebar-link {
   display: flex;
   align-items: center;
@@ -63,42 +57,34 @@
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
-
 .sidebar-link:hover {
   background-color: var(--color-background);
   color: #065F3B;
 }
-
 .sidebar-link.active {
   background-color: #E8F5EE;
   color: #087A4B;
   font-weight: 500;
 }
-
 .sidebar-icon {
   flex-shrink: 0;
 }
-
 .sidebar-bottom {
   margin-top: auto;
 }
-
 .sidebar-logout {
   color: #46534b;
 }
-
 .sidebar-logout:disabled {
   cursor: wait;
   opacity: 0.65;
 }
-
 .sidebar-error {
   margin: 8px 12px 0;
   color: #b42318;
   font-size: 11px;
   line-height: 1.4;
 }
-
 @media (max-width: 767px) {
   .dashboard-sidebar {
     position: fixed;
@@ -121,11 +107,9 @@
     flex-direction: row;
     align-items: center;
   }
-
   .sidebar-brand-container {
     display: none;
   }
-
   .sidebar-navigation {
     order: 1;
     flex: 1;
@@ -136,19 +120,15 @@
     gap: 4px;
     min-width: 0;
   }
-
-  /* Bottom nav order: Logout, BillSplit, GroupSplit, TripSplit, Dashboard */
   .sidebar-bottom {
     order: 0;
     margin: 0;
     flex-shrink: 0;
   }
-
   .sidebar-bottom .sidebar-link {
     min-width: 48px;
     padding: 6px 3px;
   }
-
   .sidebar-navigation .sidebar-link:nth-child(4) {
     order: 1;
   }
@@ -161,7 +141,6 @@
   .sidebar-navigation .sidebar-link:nth-child(1) {
     order: 4;
   }
-
   .sidebar-link {
     flex: 1;
     width: auto;
@@ -178,47 +157,37 @@
     font-weight: 400;
     white-space: nowrap;
   }
-
   .sidebar-link:hover {
     background-color: var(--color-background);
     color: #087A4B;
   }
-
   .sidebar-link.active {
     background-color: #E8F5EE;
     color: #087A4B;
     font-weight: 500;
   }
-
   .sidebar-link span {
     display: block;
     font-size: 10px;
     line-height: 1.2;
   }
-
   .sidebar-icon {
     font-size: 21px !important;
   }
-
   .sidebar-error {
     display: none;
   }
-
-  /* Keep dashboard content visible above the fixed bottom nav */
   .dashboard-main {
     padding-bottom: 78px;
   }
 }
-
 @media (max-width: 360px) {
   .sidebar-link {
     font-size: 9px;
   }
-
   .sidebar-link span {
     font-size: 9px;
   }
-
   .sidebar-navigation {
     gap: 2px;
   }

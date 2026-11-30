@@ -4,7 +4,6 @@
   min-height: calc(100vh - 120px);
   padding: 24px 0;
 }
-
 .dashboard-auth-prompt {
   width: 100%;
   max-width: 460px;
@@ -15,7 +14,6 @@
   box-shadow: var(--shadow-card);
   text-align: center;
 }
-
 .dashboard-auth-prompt__icon {
   display: grid;
   place-items: center;
@@ -26,11 +24,9 @@
   background-color: var(--color-primary-light);
   color: var(--color-primary);
 }
-
 .dashboard-auth-prompt__icon svg {
   font-size: 28px;
 }
-
 .dashboard-auth-prompt h1 {
   margin: 0 0 10px;
   color: var(--color-text);
@@ -38,34 +34,28 @@
   font-weight: 700;
   line-height: 1.3;
 }
-
 .dashboard-auth-prompt p {
   margin: 0 0 24px;
   color: var(--color-text-secondary);
   font-size: 14px;
   line-height: 1.6;
 }
-
 .dashboard-auth-prompt__actions {
   display: flex;
   justify-content: center;
   gap: 12px;
   flex-wrap: wrap;
 }
-
 @media (max-width: 540px) {
   .dashboard-auth-prompt {
     padding: 28px 20px;
   }
-
   .dashboard-auth-prompt h1 {
     font-size: 19px;
   }
-
   .dashboard-auth-prompt__actions {
     flex-direction: column;
   }
-
   .dashboard-auth-prompt__actions .btn {
     width: 100%;
   }
