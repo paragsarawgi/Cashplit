@@ -4,7 +4,7 @@
   text-decoration: none;
   flex-shrink: 0;
   border-radius: 12px;
-  transition: transform 0.25s ease, filter 0.25s ease;
+  transition: transform 0.25s ease, filter 0.25s ease
 }
 .logo-image {
   display: block;
@@ -13,11 +13,11 @@
   object-fit: cover;
   object-position: center;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.30));
-  transition: filter 0.25s ease;
+  transition: filter 0.25s ease
 }
 .logo:hover .logo-image {
-  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.18));
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.18))
 }
 .logo:hover {
-  transform: translateY(-2px);
+  transform: translateY(-2px)
 }

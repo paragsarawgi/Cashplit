@@ -1,18 +1,12 @@
-/* ══════════════════════════════════════════════════════════════════════════
-   Share / Save buttons – used by both BillSplit and GroupSplit
-   ══════════════════════════════════════════════════════════════════════════ */
-
 .share-save-section {
   position: relative;
   margin-top: 12px;
 }
-
 .share-save-buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-
 .share-save-btn {
   flex: 1 1 auto;
   display: inline-flex;
@@ -28,37 +22,27 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    transform 0.15s ease,
-    box-shadow 0.2s ease,
-    opacity 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
 }
-
 .share-save-btn svg {
   font-size: 18px;
 }
-
 .share-save-btn:disabled {
   cursor: not-allowed;
   opacity: 0.5;
 }
-
 .share-save-btn:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
 }
-
 .share-btn {
   background-color: rgba(255, 255, 255, 0.18);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.28);
 }
-
 .share-btn:hover:not(:disabled) {
   background-color: rgba(255, 255, 255, 0.28);
 }
-
 .manual-copy-fallback {
   margin-top: 10px;
   padding: 10px;
@@ -66,7 +50,6 @@
   background-color: rgba(255, 255, 255, 0.14);
   border: 1px solid rgba(255, 255, 255, 0.28);
 }
-
 .manual-copy-fallback__header {
   display: flex;
   align-items: center;
@@ -76,7 +59,6 @@
   font-weight: 600;
   color: #ffffff;
 }
-
 .manual-copy-fallback__header button {
   display: grid;
   place-items: center;
@@ -86,7 +68,6 @@
   cursor: pointer;
   padding: 2px;
 }
-
 .manual-copy-fallback textarea {
   width: 100%;
   box-sizing: border-box;
@@ -99,20 +80,13 @@
   background-color: #ffffff;
   resize: vertical;
 }
-
 .save-btn {
   background-color: #ffffff;
   color: var(--color-primary-dark, #065F3B);
 }
-
 .save-btn:hover:not(:disabled) {
   background-color: #f0f0f0;
 }
-
-/* ══════════════════════════════════════════════════════════════════════════
-   Capture card (hidden, used for PNG export)
-   ══════════════════════════════════════════════════════════════════════════ */
-
 .capture-card {
   width: 440px;
   padding: 36px 32px 28px;
@@ -121,15 +95,12 @@
   color: #171C19;
   box-sizing: border-box;
 }
-
 .capture-card--bill {
   border-top: 6px solid #087A4B;
 }
-
 .capture-card--group {
   border-top: 6px solid #087A4B;
 }
-
 .capture-brand {
   font-size: 11px;
   font-weight: 800;
@@ -137,7 +108,6 @@
   color: #087A4B;
   margin-bottom: 2px;
 }
-
 .capture-type {
   font-size: 10px;
   font-weight: 700;
@@ -145,7 +115,6 @@
   color: #69736D;
   margin-bottom: 16px;
 }
-
 .capture-title {
   margin: 0 0 8px;
   font-size: 20px;
@@ -153,14 +122,12 @@
   color: #171C19;
   line-height: 1.3;
 }
-
 .capture-description {
   margin: 0 0 12px;
   font-size: 12px;
   color: #69736D;
   line-height: 1.5;
 }
-
 .capture-total {
   display: flex;
   align-items: baseline;
@@ -168,32 +135,27 @@
   gap: 12px;
   padding: 14px 0;
 }
-
 .capture-total span {
   font-size: 12px;
   color: #69736D;
   font-weight: 500;
 }
-
 .capture-total strong {
   font-size: 24px;
   font-weight: 700;
   color: #087A4B;
 }
-
 .capture-payer {
   font-size: 12px;
   color: #69736D;
   font-weight: 500;
   margin-bottom: 4px;
 }
-
 .capture-divider {
   height: 1px;
   background-color: #E5EAE7;
   margin: 12px 0;
 }
-
 .capture-section-label {
   font-size: 11px;
   font-weight: 700;
@@ -202,7 +164,6 @@
   color: #087A4B;
   margin-bottom: 10px;
 }
-
 .capture-row {
   display: flex;
   align-items: center;
@@ -212,11 +173,9 @@
   border-bottom: 1px solid #F5F7F6;
   font-size: 13px;
 }
-
 .capture-row:last-of-type {
   border-bottom: 0;
 }
-
 .capture-row span {
   min-width: 0;
   overflow: hidden;
@@ -224,25 +183,21 @@
   white-space: nowrap;
   color: #171C19;
 }
-
 .capture-row strong {
   flex-shrink: 0;
   font-weight: 700;
   color: #171C19;
 }
-
 .capture-row--total {
   margin-top: 4px;
   padding-top: 12px;
   border-top: 1px solid #E5EAE7;
   border-bottom: 0;
 }
-
 .capture-row--total strong {
   font-size: 15px;
   color: #087A4B;
 }
-
 .capture-footer {
   margin-top: 20px;
   padding-top: 12px;
@@ -252,15 +207,20 @@
   text-align: center;
   letter-spacing: 0.5px;
 }
-
-/* ── Responsive buttons ──────────────────────────────────────────────── */
+.capture-url {
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #087A4B;
+  text-align: center;
+  letter-spacing: 0.5px;
+}
 @media (max-width: 700px) {
   .share-save-btn {
     font-size: 12px;
     padding: 7px 10px;
     min-height: 36px;
   }
-
   .share-save-btn svg {
     font-size: 16px;
   }

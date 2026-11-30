@@ -1,4 +1,4 @@
-# Cashplit v1.0.1
+# Cashplit v1.0.2
 
 **A shared expense management application built to make splitting expenses, tracking balances, and settling debts between groups simpler.**
 

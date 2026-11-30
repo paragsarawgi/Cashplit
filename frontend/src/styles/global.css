@@ -1,112 +1,76 @@
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
-
 :root {
-  /* Brand colors */
   --color-primary: #087A4B;
   --color-primary-dark: #065F3B;
   --color-primary-light: #E8F5EE;
-
-  /* Neutral colors */
   --color-background: #F5F7F6;
   --color-surface: #FFFFFF;
   --color-text: #171C19;
   --color-text-secondary: #69736D;
   --color-border: #E5EAE7;
-
-  /* Typography */
   --font-primary: 'Montserrat', sans-serif;
-
-  /* Spacing and layout */
   --container-width: 1200px;
   --section-spacing: 100px;
-
-  /* Border radius */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 18px;
   --radius-xl: 24px;
-
-  /* Shadows */
   --shadow-card: 0 4px 20px rgba(20, 50, 35, 0.06);
   --shadow-hover: 0 10px 30px rgba(20, 50, 35, 0.10);
-
-  /* Transitions */
-  --transition: 200ms ease;
+  --transition: 200ms ease
 }
-
 * {
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
+  box-sizing: border-box
 }
-
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: smooth
 }
-
 body {
   font-family: var(--font-primary);
   background-color: var(--color-background);
   color: var(--color-text);
   line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
+  -webkit-font-smoothing: antialiased
 }
-/* ========================================
-   RESPONSIVE LAYOUT UTILITIES
-======================================== */
-
-/* Reusable page container */
 .container {
   width: min(100% - 32px, 1200px);
-  margin-inline: auto;
+  margin-inline: auto
 }
-
-/* Reusable responsive grid */
 .responsive-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 24px;
+  gap: 24px
 }
-
-/* Hide and show elements at different screen sizes */
 .hide-mobile {
-  display: none;
+  display: none
 }
-
 .show-mobile {
-  display: block;
+  display: block
 }
-
-/* Tablet: 768px and above */
 @media (min-width: 768px) {
   .container {
-    width: min(100% - 48px, 1200px);
+    width: min(100% - 48px, 1200px)
   }
-
   .responsive-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr))
   }
-
   .hide-mobile {
-    display: initial;
+    display: initial
   }
-
   .show-mobile {
-    display: none;
+    display: none
   }
 }
-
-/* Desktop: 1024px and above */
 @media (min-width: 1024px) {
   .container {
-    width: min(100% - 64px, 1200px);
+    width: min(100% - 64px, 1200px)
   }
-
   .responsive-grid.grid-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr))
   }
-
   .responsive-grid.grid-4 {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr))
   }
 }
